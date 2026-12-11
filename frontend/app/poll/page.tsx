@@ -1,0 +1,469 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useAuth0 } from '@auth0/auth0-react';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import PollDashboard from '@/components/PollDashboard';
+import { Button } from '@/components/ui/Button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { AnimatedBackground } from '@/components/ui/AnimatedBackground';
+import { cn, formatRelativeTime } from '@/lib/utils';
+import { ArrowLeftIcon, ShareIcon, BookmarkIcon, FlagIcon, ChartBarIcon, ClockIcon, MapPinIcon, UserCircleIcon, LockClosedIcon } from '@heroicons/react/24/outline';
+
+interface PollOption {
+  id: number;
+  optionText: string;
+  voteCount?: number;
+  percentage?: number;
+}
+
+interface PollDetail {
+  id: number;
+  title: string;
+  description: string;
+  startTime: string;
+  endTime: string;
+  status: 'LIVE' | 'UPCOMING' | 'ENDED' | 'DRAFT';
+  options: PollOption[];
+  totalVotes?: number;
+  state?: { name: string } | string;
+  category?: string;
+  creator?: { name: string; avatar?: string; id: string };
+  createdAt?: string;
+  isPublic?: boolean;
+  allowMultipleVotes?: boolean;
+}
+
+const statusConfig = {
+  LIVE: { variant: 'success' as const, label: 'Live', bg: 'bg-green-500/10 text-green-700 dark:text-green-400 dark:bg-green-500/10' },
+  UPCOMING: { variant: 'primary' as const, label: 'Upcoming', bg: 'bg-blue-500/10 text-blue-700 dark:text-blue-400 dark:bg-blue-500/10' },
+  ENDED: { variant: 'default' as const, label: 'Ended', bg: 'bg-slate-500/10 text-slate-700 dark:text-slate-400 dark:bg-slate-500/10' },
+  DRAFT: { variant: 'outline' as const, label: 'Draft', bg: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 dark:bg-amber-500/10' },
+};
+
+const dummyPoll: PollDetail = {
+  id: 1,
+  title: 'Is Electric Vehicle the future of transportation?',
+  description: 'A comprehensive poll on the future of mobility and sustainable transportation. With major automakers committing to electric lineups and governments setting ambitious EV targets, we want to know what you think about the transition to electric vehicles.',
+  status: 'LIVE',
+  startTime: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+  endTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+  totalVotes: 12543,
+  state: 'Maharashtra',
+  category: 'Technology',
+  creator: { name: 'Sarah Chen', avatar: '', id: 'auth0|123' },
+  createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+  isPublic: true,
+  allowMultipleVotes: false,
+  options: [
+    { id: 1, optionText: 'Yes, absolutely - EVs are the future', voteCount: 7842, percentage: 62.5 },
+    { id: 2, optionText: 'Maybe, but infrastructure needs improvement first', voteCount: 3124, percentage: 24.9 },
+    { id: 3, optionText: 'No, hydrogen/alternative fuels are better', voteCount: 987, percentage: 7.9 },
+    { id: 4, optionText: 'Unsure - need more information', voteCount: 590, percentage: 4.7 },
+  ],
+};
+
+export default function PollDetailPage() {
+  const { getAccessTokenSilently, isAuthenticated, loginWithRedirect, user } = useAuth0();
+  const [pollId, setPollId] = useState('');
+  const [poll, setPoll] = useState<PollDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [voting, setVoting] = useState(false);
+  const [votedOption, setVotedOption] = useState<number | null>(null);
+  const [showShare, setShowShare] = useState(false);
+
+  const signInToVote = () => {
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+    loginWithRedirect({
+      appState: { returnTo: `${basePath}/poll/?id=${encodeURIComponent(pollId)}` },
+    });
+  };
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('id');
+    if (!id) {
+      setLoading(false);
+      return;
+    }
+    setPollId(id);
+  }, []);
+
+  useEffect(() => {
+    if (!pollId) return;
+
+    const timeout = window.setTimeout(() => {
+      setPoll(dummyPoll);
+      setLoading(false);
+    }, 500);
+
+    return () => window.clearTimeout(timeout);
+  }, [pollId]);
+
+  const handleVote = async (optionId: number) => {
+    if (!isAuthenticated) {
+      signInToVote();
+      return;
+    }
+    setVoting(true);
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 800));
+      const option = poll?.options.find(o => o.id === optionId);
+      if (option) {
+        option.voteCount = (option.voteCount || 0) + 1;
+        const total = (poll?.totalVotes || 0) + 1;
+        if (poll) {
+          poll.totalVotes = total;
+          poll.options.forEach(o => {
+            o.percentage = ((o.voteCount || 0) / total) * 100;
+          });
+        }
+        setVotedOption(optionId);
+        setPoll({ ...poll! });
+      }
+    } catch (error) {
+      console.error('Vote error', error);
+    } finally {
+      setVoting(false);
+    }
+  };
+
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: poll?.title,
+          text: poll?.description,
+          url: window.location.href,
+        });
+      } catch (err) {
+        // User cancelled
+      }
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      // Could show toast here
+    }
+    setShowShare(false);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+        <AnimatedBackground variant="mesh" intensity="subtle" />
+        <Navbar />
+        <main className="pt-16 lg:pt-18 flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-body-lg text-slate-600 dark:text-slate-400">Loading poll...</p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!poll) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+        <AnimatedBackground variant="mesh" intensity="subtle" />
+        <Navbar />
+        <main className="pt-16 lg:pt-18 flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+              <svg className="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h2 className="font-display font-semibold text-heading-lg text-slate-900 dark:text-white mb-3">Poll not found</h2>
+            <p className="text-body-lg text-slate-600 dark:text-slate-400 mb-8">The poll you're looking for doesn't exist or has been removed.</p>
+            <Button leftIcon={<ArrowLeftIcon className="w-5 h-5" />} onClick={() => window.history.back()}>
+              Back to Explore
+            </Button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  const status = statusConfig[poll.status];
+  const isLive = poll.status === 'LIVE';
+  const isEnded = poll.status === 'ENDED';
+  const canVote = isLive && isAuthenticated && !votedOption;
+  const hasVoted = !!votedOption;
+  const location = typeof poll.state === 'object' && poll.state !== null ? poll.state.name : (poll.state || 'All India');
+  const timeRemaining = poll.endTime ? getTimeRemaining(poll.endTime) : null;
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <AnimatedBackground variant="mesh" intensity="subtle" />
+      <Navbar />
+
+      <main id="main-content" className="pt-16 lg:pt-18 pb-16 lg:pb-24">
+        <div className="page-container px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl mx-auto">
+            {/* Back button */}
+            <Button variant="ghost" size="sm" leftIcon={<ArrowLeftIcon className="w-5 h-5" />} className="mb-6" onClick={() => window.history.back()}>
+              Back to Explore
+            </Button>
+
+            {/* Poll Card */}
+            <Card variant="glass-lg" padding="xl" className="mb-8">
+              <CardHeader className="mb-8">
+                <div className="flex flex-wrap items-center gap-3 mb-4">
+                  <Badge variant={status.variant} dot={isLive} dotColor={isLive ? '#22c55e' : undefined} size="lg">
+                    {status.label}
+                  </Badge>
+                  {poll.category && (
+                    <Badge variant="outline" size="md">
+                      {poll.category}
+                    </Badge>
+                  )}
+                  {!poll.isPublic && (
+                    <Badge variant="warning" size="md">
+                      <LockClosedIcon className="w-3 h-3" aria-hidden="true" />
+                      Private
+                    </Badge>
+                  )}
+                </div>
+                <h1 className="font-display font-black text-display-sm text-slate-900 dark:text-white mb-4">
+                  {poll.title}
+                </h1>
+                {poll.description && (
+                  <p className="text-body-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">
+                    {poll.description}
+                  </p>
+                )}
+              </CardHeader>
+
+              {/* Meta Info */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 p-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200/50 dark:border-slate-700/50">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                    <ChartBarIcon className="w-5 h-5 text-primary-600 dark:text-primary-400" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-caption text-slate-500 dark:text-slate-400">Total Votes</p>
+                    <p className="font-display font-bold text-heading-sm text-slate-900 dark:text-white tabular-nums">{poll.totalVotes || 0}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center">
+                    <ClockIcon className="w-5 h-5 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-caption text-slate-500 dark:text-slate-400">{isLive ? 'Time Left' : 'Ended'}</p>
+                    <p className="font-display font-medium text-body-md text-slate-900 dark:text-white">
+                      {timeRemaining || (isEnded ? formatRelativeTime(poll.endTime) : 'Not started')}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                    <MapPinIcon className="w-5 h-5 text-purple-600 dark:text-purple-400" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-caption text-slate-500 dark:text-slate-400">Location</p>
+                    <p className="font-display font-medium text-body-md text-slate-900 dark:text-white truncate">{location}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-pink-100 dark:bg-pink-900/30 flex items-center justify-center">
+                    <UserCircleIcon className="w-5 h-5 text-pink-600 dark:text-pink-400" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-caption text-slate-500 dark:text-slate-400">Created by</p>
+                    <p className="font-display font-medium text-body-md text-slate-900 dark:text-white truncate">{poll.creator?.name || 'Anonymous'}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Voting Section */}
+              {isLive && (
+                <div className="border-t border-slate-200 dark:border-slate-700 pt-8">
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="font-display font-semibold text-heading-md text-slate-900 dark:text-white">
+                      {hasVoted ? 'Your Vote' : 'Cast Your Vote'}
+                    </h3>
+                    {!hasVoted && !isAuthenticated && (
+                      <Button variant="outline" size="sm" onClick={signInToVote}>
+                        Sign in to vote
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="space-y-3" role="group" aria-label="Poll options">
+                    {poll.options.map((option, index) => {
+                      const percentage = option.percentage || 0;
+                      const isSelected = votedOption === option.id;
+                      const voteCount = option.voteCount || 0;
+
+                      return (
+                        <button
+                          key={option.id}
+                          onClick={() => canVote && handleVote(option.id)}
+                          disabled={!canVote || voting}
+                          className={cn(
+                            'relative w-full text-left p-5 rounded-2xl border-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
+                            isSelected
+                              ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
+                              : 'border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-700 bg-white dark:bg-slate-800/50',
+                            !canVote && 'opacity-60 cursor-not-allowed'
+                          )}
+                          style={{ animationDelay: `${index * 50}ms` }}
+                        >
+                          <div className="flex items-center gap-4">
+                            {/* Radio/Checkbox */}
+                            <div className={cn(
+                              'w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all',
+                              isSelected
+                                ? 'border-primary-500 bg-primary-500'
+                                : 'border-slate-300 dark:border-slate-600'
+                            )}>
+                              {isSelected && (
+                                <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                </svg>
+                              )}
+                            </div>
+
+                            {/* Option Text */}
+                            <div className="flex-1 min-w-0">
+                              <p className={cn(
+                                'font-medium text-slate-900 dark:text-white truncate',
+                                isSelected && 'text-primary-700 dark:text-primary-300'
+                              )}>
+                                {option.optionText}
+                              </p>
+                              {(hasVoted || isEnded) && (
+                                <div className="flex items-center gap-3 mt-2">
+                                  <div className="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div
+                                      className="h-full bg-gradient-to-r from-primary-500 to-cyan-500 rounded-full transition-all duration-500 ease-out"
+                                      style={{ width: `${percentage}%` }}
+                                      role="progressbar"
+                                      aria-valuenow={Math.round(percentage)}
+                                      aria-valuemin={0}
+                                      aria-valuemax={100}
+                                      aria-label={`${option.optionText}: ${percentage.toFixed(1)}%`}
+                                    />
+                                  </div>
+                                  <span className="text-body-sm font-mono font-medium text-slate-600 dark:text-slate-400 w-16 text-right tabular-nums">
+                                    {percentage.toFixed(1)}%
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Vote Count */}
+                            {(hasVoted || isEnded) && (
+                              <span className="text-body-sm font-medium text-slate-500 dark:text-slate-400 flex-shrink-0">
+                                {voteCount} vote{voteCount !== 1 ? 's' : ''}
+                              </span>
+                            )}
+
+                            {/* Voting indicator */}
+                            {voting && isSelected && (
+                              <svg className="animate-spin w-5 h-5 text-primary-500" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                              </svg>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {hasVoted && (
+                    <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-3">
+                      <svg className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <div>
+                        <p className="font-medium text-green-800 dark:text-green-300">Thanks for voting!</p>
+                        <p className="text-body-sm text-green-700 dark:text-green-400">Your vote has been recorded. Results update in real-time.</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {!isAuthenticated && !hasVoted && (
+                    <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl text-center">
+                      <p className="text-blue-800 dark:text-blue-300 mb-3">Please sign in to cast your vote</p>
+                      <Button onClick={signInToVote}>Sign In to Vote</Button>
+                    </div>
+                  )}
+
+                  {isEnded && (
+                    <div className="mt-6 p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-center">
+                      <p className="text-slate-600 dark:text-slate-400">This poll has ended. Final results are shown above.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-3 mt-8 pt-6 border-t border-slate-200 dark:border-slate-700">
+                <Button variant="ghost" size="sm" leftIcon={<ShareIcon className="w-5 h-5" />} onClick={() => setShowShare(true)}>
+                  Share
+                </Button>
+                <Button variant="ghost" size="sm" leftIcon={<BookmarkIcon className="w-5 h-5" />}>
+                  Save
+                </Button>
+                <Button variant="ghost" size="sm" leftIcon={<FlagIcon className="w-5 h-5" />} className="text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">
+                  Report
+                </Button>
+              </div>
+            </Card>
+
+            {/* Live Results Dashboard */}
+            <PollDashboard pollId={poll.id} />
+          </div>
+        </div>
+      </main>
+
+      {/* Share Modal */}
+      {showShare && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setShowShare(false)} role="dialog" aria-modal="true" aria-labelledby="share-title">
+          <div className="glass-strong rounded-2xl p-6 w-full max-w-md animate-scale-in" onClick={e => e.stopPropagation()}>
+            <h3 id="share-title" className="font-display font-semibold text-heading-md text-slate-900 dark:text-white mb-4">Share this poll</h3>
+            <div className="grid grid-cols-3 gap-3 mb-6">
+              {[
+                { label: 'Copy Link', icon: <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>, action: () => navigator.clipboard.writeText(window.location.href) },
+                { label: 'Twitter', icon: <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" /></svg>, action: () => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(poll.title)}&url=${encodeURIComponent(window.location.href)}`, '_blank') },
+                { label: 'LinkedIn', icon: <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>, action: () => window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank') },
+              ].map((item) => (
+                <button
+                  key={item.label}
+                  onClick={(e) => { e.stopPropagation(); item.action(); setShowShare(false); }}
+                  className="flex flex-col items-center gap-2 p-4 glass rounded-xl border border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-700 transition-colors"
+                >
+                  <span className="text-slate-600 dark:text-slate-400">{item.icon}</span>
+                  <span className="text-body-sm font-medium text-slate-900 dark:text-white">{item.label}</span>
+                </button>
+              ))}
+            </div>
+            <Button variant="outline" className="w-full" onClick={() => setShowShare(false)}>Close</Button>
+          </div>
+        </div>
+      )}
+
+      <Footer />
+    </div>
+  );
+}
+
+function getTimeRemaining(endTime: string): string {
+  const diff = new Date(endTime).getTime() - Date.now();
+  if (diff <= 0) return 'Ended';
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((diff / 1000 / 60) % 60);
+
+  if (days > 0) return `${days}d ${hours}h left`;
+  if (hours > 0) return `${hours}h ${minutes}m left`;
+  return `${minutes}m left`;
+}

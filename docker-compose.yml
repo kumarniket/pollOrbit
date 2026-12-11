@@ -1,0 +1,78 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: pollorbit-postgres
+    environment:
+      POSTGRES_DB: pollorbit
+      POSTGRES_USER: ${DB_USERNAME:-pollorbit}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-pollorbit}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-pollorbit} -d pollorbit"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pollorbit-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pollorbit-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_USERNAME: ${DB_USERNAME:-pollorbit}
+      DB_PASSWORD: ${DB_PASSWORD:-pollorbit}
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:-your-tenant.auth0.com}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://your-api-identifier/}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - pollorbit-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+        NEXT_PUBLIC_AUTH0_DOMAIN: ${AUTH0_DOMAIN:-your-tenant.auth0.com}
+        NEXT_PUBLIC_AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:-your-client-id}
+        NEXT_PUBLIC_AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://your-api-identifier/}
+    container_name: pollorbit-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+      NEXT_PUBLIC_AUTH0_DOMAIN: ${AUTH0_DOMAIN:-your-tenant.auth0.com}
+      NEXT_PUBLIC_AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:-your-client-id}
+      NEXT_PUBLIC_AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://your-api-identifier/}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - pollorbit-network
+
+volumes:
+  postgres_data:
+
+networks:
+  pollorbit-network:
+    driver: bridge

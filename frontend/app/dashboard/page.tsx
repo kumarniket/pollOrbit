@@ -1,0 +1,198 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useAuth0 } from '@auth0/auth0-react';
+import Link from 'next/link';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { apiUrl } from '@/lib/api';
+
+interface UserPollSummary {
+  id: number;
+  title: string;
+  status: string;
+  startTime: string;
+  endTime: string;
+  totalVotes: number;
+}
+
+export default function UserDashboard() {
+  const { getAccessTokenSilently, isAuthenticated, user } = useAuth0();
+  const [createdPolls, setCreatedPolls] = useState<UserPollSummary[]>([]);
+  const [votedPolls, setVotedPolls] = useState<UserPollSummary[]>([]);
+  const [loadingCreated, setLoadingCreated] = useState(true);
+  const [loadingVoted, setLoadingVoted] = useState(false);
+  const [activeTab, setActiveTab] = useState<'created' | 'voted'>('created');
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchMyPolls();
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (isAuthenticated && activeTab === 'voted') {
+      fetchVotedPolls();
+    }
+  }, [isAuthenticated, activeTab]);
+
+  const fetchMyPolls = async () => {
+    try {
+      const token = await getAccessTokenSilently();
+      const res = await fetch(apiUrl('/api/polls/my'), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCreatedPolls(data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch polls', error);
+    } finally {
+      setLoadingCreated(false);
+    }
+  };
+
+  const fetchVotedPolls = async () => {
+    try {
+      setLoadingVoted(true);
+      const token = await getAccessTokenSilently();
+      const res = await fetch(apiUrl('/api/polls/voted'), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setVotedPolls(data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch voted polls', error);
+    } finally {
+      setLoadingVoted(false);
+    }
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+        <Navbar />
+        <main className="max-w-3xl mx-auto p-8 bg-white shadow-sm rounded-2xl mt-24 mb-12 text-center">
+          <h2 className="text-2xl font-bold mb-4">Please Log In</h2>
+          <p className="text-gray-600">Sign in to view your polls and voting history.</p>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  const statusColor = (status: string) => {
+    switch (status) {
+      case 'LIVE': return 'bg-green-100 text-green-800';
+      case 'UPCOMING': return 'bg-blue-100 text-blue-800';
+      case 'ENDED': return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <Navbar />
+      <main className="max-w-4xl mx-auto p-8 pt-28">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-primary">My Dashboard</h1>
+            <p className="text-gray-600">Welcome back, {user?.name || user?.nickname || 'User'}</p>
+          </div>
+          <img src={user?.picture || ''} alt="Profile" className="w-12 h-12 rounded-full" />
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="flex border-b border-gray-200 mb-8">
+          <button
+            onClick={() => setActiveTab('created')}
+            className={`px-6 py-3 font-medium border-b-2 transition ${
+              activeTab === 'created' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            My Created Polls
+          </button>
+          <button
+            onClick={() => setActiveTab('voted')}
+            className={`px-6 py-3 font-medium border-b-2 transition ${
+              activeTab === 'voted' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            My Voting History
+          </button>
+        </div>
+
+        {activeTab === 'created' && (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            {loadingCreated ? (
+              <div className="p-12 text-center">Loading...</div>
+            ) : createdPolls.length === 0 ? (
+              <div className="p-12 text-center">
+                <p className="text-gray-500 mb-4">You haven't created any polls yet.</p>
+                <Link href="/create" className="text-accent font-medium hover:underline">Create your first poll</Link>
+              </div>
+            ) : (
+              <div className="divide-y divide-gray-100">
+                {createdPolls.map(poll => (
+                  <Link key={poll.id} href={`/poll/?id=${poll.id}`} className="block p-6 hover:bg-gray-50 transition">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900">{poll.title}</h3>
+                        <p className="text-sm text-gray-500 mt-1">
+                          {new Date(poll.startTime).toLocaleDateString()} - {new Date(poll.endTime).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <span className={`text-xs font-semibold uppercase tracking-wider px-2 py-1 rounded ${statusColor(poll.status)}`}>
+                          {poll.status}
+                        </span>
+                        <span className="text-sm text-gray-500">{poll.totalVotes} votes</span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'voted' && (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            {loadingVoted ? (
+              <div className="p-12 text-center">Loading...</div>
+            ) : votedPolls.length === 0 ? (
+              <div className="p-12 text-center">
+                <p className="text-gray-500 mb-4">You haven't voted on any polls yet.</p>
+                <Link href="/explore" className="text-accent font-medium hover:underline">Explore polls to vote on</Link>
+              </div>
+            ) : (
+              <div className="divide-y divide-gray-100">
+                {votedPolls.map(poll => (
+                  <Link key={poll.id} href={`/poll/?id=${poll.id}`} className="block p-6 hover:bg-gray-50 transition">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900">{poll.title}</h3>
+                        <p className="text-sm text-gray-500 mt-1">
+                          {new Date(poll.startTime).toLocaleDateString()} - {new Date(poll.endTime).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <span className={`text-xs font-semibold uppercase tracking-wider px-2 py-1 rounded ${statusColor(poll.status)}`}>
+                          {poll.status}
+                        </span>
+                        <span className="text-sm text-gray-500">{poll.totalVotes} votes</span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+      <Footer />
+    </div>
+  );
+}

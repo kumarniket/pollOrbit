@@ -1,0 +1,11 @@
+{
+  "name": "poll-orbit-backend",
+  "version": "1.0.0",
+  "description": "Public Polling Platform Backend",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Niket",
+  "license": "ISC"
+}

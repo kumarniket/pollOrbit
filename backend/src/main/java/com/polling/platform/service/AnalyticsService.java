@@ -1,0 +1,45 @@
+package com.polling.platform.service;
+
+import com.polling.platform.dto.PollAnalyticsResponse;
+import com.polling.platform.entity.Poll;
+import com.polling.platform.entity.PollOption;
+import com.polling.platform.repository.PollRepository;
+import com.polling.platform.repository.VoteRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+@RequiredArgsConstructor
+public class AnalyticsService {
+    private final PollRepository pollRepository;
+    private final VoteRepository voteRepository;
+
+    public PollAnalyticsResponse getPollAnalytics(Long pollId) {
+        Poll poll = pollRepository.findById(pollId).orElseThrow(() -> new RuntimeException("Poll not found"));
+        List<PollOption> options = poll.getOptions();
+
+        long totalVotes = voteRepository.countByPollId(pollId);
+
+        Map<String, Long> optionCounts = new HashMap<>();
+        Map<String, Double> optionPercentages = new HashMap<>();
+
+        for (PollOption option : options) {
+            long count = voteRepository.countByPollIdAndOptionId(pollId, option.getId());
+            optionCounts.put(option.getOptionText(), count);
+            double percentage = totalVotes > 0 ? (double) count / totalVotes * 100 : 0.0;
+            optionPercentages.put(option.getOptionText(), percentage);
+        }
+
+        PollAnalyticsResponse response = new PollAnalyticsResponse();
+        response.setPollId(pollId);
+        response.setTotalVotes(totalVotes);
+        response.setOptionVoteCounts(optionCounts);
+        response.setOptionPercentages(optionPercentages);
+
+        return response;
+    }
+}
