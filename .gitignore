@@ -8,3 +8,4 @@ target/
 .vscode/
 /PROMPT.md
 /DEPLOYMENT.md
+/backend/openapi.yaml
