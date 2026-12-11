@@ -6,3 +6,5 @@ target/
 !.env.example
 .idea/
 .vscode/
+/PROMPT.md
+/DEPLOYMENT.md
