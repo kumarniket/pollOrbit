@@ -6,11 +6,12 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
+import { syncAuthenticatedUser } from '@/lib/userSync';
 
 interface LocationOption { id: number; name: string; }
 
 export default function CreatePollPage() {
-  const { getAccessTokenSilently, isAuthenticated, loginWithRedirect } = useAuth0();
+  const { getAccessTokenSilently, isAuthenticated, loginWithRedirect, user } = useAuth0();
   const router = useRouter();
   const mainRef = useRef<HTMLElement>(null);
   const [showPublishBar, setShowPublishBar] = useState(true);
@@ -125,6 +126,8 @@ export default function CreatePollPage() {
     setLoading(true);
     try {
       const token = await getAccessTokenSilently();
+      if (!token) throw new Error('Auth0 did not return an access token');
+      await syncAuthenticatedUser(token, user);
       const response = await apiFetch('/api/polls', {
         method: 'POST',
         headers: {
@@ -146,10 +149,11 @@ export default function CreatePollPage() {
       if (response.ok) {
         router.push('/explore');
       } else {
-        alert('Failed to create poll');
+        alert(`Failed to create poll (HTTP ${response.status})`);
       }
     } catch (error) {
       logger.error('Failed to create poll', error);
+      alert(error instanceof Error ? error.message : 'Failed to create poll');
     } finally {
       setLoading(false);
     }

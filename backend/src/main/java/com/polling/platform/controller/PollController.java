@@ -28,7 +28,9 @@ public class PollController {
     @PostMapping
     @Operation(summary = "Create a poll")
     @SecurityRequirement(name = "bearerAuth")
-    public ResponseEntity<Poll> createPoll(@RequestBody PollCreateRequest request, @AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<PollDetailResponse> createPoll(
+            @RequestBody PollCreateRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
         String auth0Id = jwt.getSubject();
         return ResponseEntity.ok(pollService.createPoll(request, auth0Id));
     }

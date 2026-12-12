@@ -29,6 +29,7 @@ class OpenApiDocumentationTest {
             {"/api/polls/voted", "get"},
             {"/api/polls/voted/page", "get"},
             {"/api/vote", "post"},
+            {"/api/users/me", "put"},
             {"/api/locations/countries", "get"},
             {"/api/locations/countries/{countryId}/states", "get"},
             {"/api/locations/states/{stateId}/districts", "get"},

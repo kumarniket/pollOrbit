@@ -1,6 +1,8 @@
 package com.polling.platform.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.polling.platform.dto.PollCreateRequest;
+import com.polling.platform.dto.PollDetailResponse;
 import com.polling.platform.entity.Poll;
 import com.polling.platform.entity.PollOption;
 import com.polling.platform.entity.User;
@@ -16,13 +18,61 @@ import org.springframework.data.domain.Pageable;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class PollServiceTest {
+    @Test
+    void createsPollAndReturnsSafeResponseDto() throws Exception {
+        User creator = new User();
+        creator.setId(4L);
+        creator.setAuth0Id("auth0|private");
+        creator.setEmail("private@example.com");
+        creator.setUsername("Private User");
+
+        UserRepository userRepository = mock(UserRepository.class);
+        when(userRepository.findByAuth0Id(creator.getAuth0Id())).thenReturn(Optional.of(creator));
+
+        PollRepository pollRepository = mock(PollRepository.class);
+        when(pollRepository.save(any(Poll.class))).thenAnswer(invocation -> {
+            Poll savedPoll = invocation.getArgument(0);
+            savedPoll.setId(7L);
+            savedPoll.getOptions().get(0).setId(3L);
+            savedPoll.getOptions().get(1).setId(4L);
+            return savedPoll;
+        });
+
+        PollService service = new PollService(
+                pollRepository,
+                userRepository,
+                mock(CountryRepository.class),
+                mock(StateRepository.class),
+                mock(DistrictRepository.class),
+                mock(VoteRepository.class));
+        PollCreateRequest request = new PollCreateRequest();
+        request.setTitle("Example poll");
+        request.setDescription("Example description");
+        request.setStartTime(Instant.parse("2026-01-01T00:00:00Z"));
+        request.setEndTime(Instant.parse("2026-01-02T00:00:00Z"));
+        request.setOptions(List.of("Yes", "No"));
+
+        PollDetailResponse response = service.createPoll(request, creator.getAuth0Id());
+        String json = new ObjectMapper().findAndRegisterModules().writeValueAsString(response);
+
+        assertEquals(7L, response.getId());
+        assertEquals("Example poll", response.getTitle());
+        assertEquals(List.of("Yes", "No"),
+                response.getOptions().stream().map(PollDetailResponse.OptionDto::getOptionText).toList());
+        assertFalse(json.contains("auth0|private"));
+        assertFalse(json.contains("private@example.com"));
+    }
+
     @Test
     void publicPollsAreMappedToSafeDtos() throws Exception {
         Poll poll = new Poll();

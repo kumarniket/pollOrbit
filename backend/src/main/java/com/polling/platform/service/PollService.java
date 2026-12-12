@@ -37,7 +37,7 @@ public class PollService {
     private final VoteRepository voteRepository;
 
     @Transactional
-    public Poll createPoll(PollCreateRequest request, String auth0Id) {
+    public PollDetailResponse createPoll(PollCreateRequest request, String auth0Id) {
         User creator = userRepository.findByAuth0Id(auth0Id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -70,7 +70,7 @@ public class PollService {
         }).collect(Collectors.toList());
 
         poll.setOptions(options);
-        return pollRepository.save(poll);
+        return toPollDetailResponse(pollRepository.save(poll));
     }
 
     @Transactional(readOnly = true)

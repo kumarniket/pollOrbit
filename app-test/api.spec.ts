@@ -14,6 +14,7 @@ const documentedOperations = [
   ['/api/polls/voted', 'get'],
   ['/api/polls/voted/page', 'get'],
   ['/api/vote', 'post'],
+  ['/api/users/me', 'put'],
   ['/api/locations/countries', 'get'],
   ['/api/locations/countries/{countryId}/states', 'get'],
   ['/api/locations/states/{stateId}/districts', 'get'],
@@ -105,6 +106,7 @@ test.describe('PollOrbit API audit', () => {
           request.get(`${env.apiUrl}/api/polls/my`),
           request.get(`${env.apiUrl}/api/polls/voted`),
           request.get(`${env.apiUrl}/api/admin/stats`),
+          request.put(`${env.apiUrl}/api/users/me`, { data: {} }),
           request.post(`${env.apiUrl}/api/polls`, { data: {} }),
           request.post(`${env.apiUrl}/api/vote`, { data: {} })
         ]);
