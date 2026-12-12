@@ -88,6 +88,7 @@ public class PollService {
         response.setDescription(poll.getDescription());
         response.setStartTime(poll.getStartTime());
         response.setEndTime(poll.getEndTime());
+        response.setCreatedAt(poll.getCreatedAt());
         response.setStatus(poll.getStatus().name());
 
         response.setOptions(poll.getOptions().stream().map(opt -> {
@@ -169,8 +170,9 @@ public class PollService {
 
     @Transactional(readOnly = true)
     public Page<PollDetailResponse> getPublicPolls(Pageable pageable) {
-        // Only return LIVE polls for public listing
-        return pollRepository.findByStatus(Poll.PollStatus.LIVE, pageable)
+        return pollRepository.findByStatusIn(
+                        List.of(Poll.PollStatus.LIVE, Poll.PollStatus.UPCOMING, Poll.PollStatus.ENDED),
+                        pageable)
                 .map(this::toPollDetailResponse);
     }
 }

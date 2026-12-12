@@ -12,6 +12,7 @@ public interface PollRepository extends JpaRepository<Poll, Long> {
     long countByStatus(Poll.PollStatus status);
     List<Poll> findByCreatorId(Long creatorId);
     Page<Poll> findByStatus(Poll.PollStatus status, Pageable pageable);
+    Page<Poll> findByStatusIn(List<Poll.PollStatus> statuses, Pageable pageable);
 
     @Query(
         value = "SELECT v.poll FROM Vote v WHERE v.user.id = :userId",

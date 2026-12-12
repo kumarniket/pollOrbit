@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import PollCard from '@/components/PollCard';
@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { AnimatedBackground } from '@/components/ui/AnimatedBackground';
 import { MagnifyingGlassIcon, FunnelIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
+import { apiFetch } from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 interface Poll {
   id: number | string;
@@ -26,117 +28,6 @@ const categories = ['All', 'Technology', 'Politics', 'Entertainment', 'Sports', 
 const states = ['All India', 'West Bengal', 'Maharashtra', 'Karnataka', 'Tamil Nadu', 'Delhi', 'Gujarat', 'Kerala'];
 const statuses = ['All', 'LIVE', 'UPCOMING', 'ENDED'];
 
-const dummyPolls: Poll[] = [
-  {
-    id: 1,
-    title: 'Is Electric Vehicle the future of transportation?',
-    description: 'A comprehensive poll on the future of mobility and sustainable transportation.',
-    status: 'LIVE',
-    endTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-    totalVotes: 12543,
-    state: 'Maharashtra',
-    category: 'Technology',
-    creator: { name: 'Sarah Chen', avatar: '' },
-    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 2,
-    title: 'Work from home vs Office: What\'s your preference?',
-    description: 'A discussion on corporate culture and productivity in the post-pandemic world.',
-    status: 'LIVE',
-    endTime: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
-    totalVotes: 8932,
-    state: 'Karnataka',
-    category: 'Business',
-    creator: { name: 'Marcus Johnson', avatar: '' },
-    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 3,
-    title: 'Best programming language for beginners in 2024?',
-    description: 'Help new developers choose their first programming language.',
-    status: 'LIVE',
-    endTime: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
-    totalVotes: 23456,
-    state: 'All India',
-    category: 'Technology',
-    creator: { name: 'Emily Rodriguez', avatar: '' },
-    createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 4,
-    title: 'Should social media have age restrictions?',
-    description: 'Debate on protecting young users online vs digital freedom.',
-    status: 'UPCOMING',
-    endTime: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
-    totalVotes: 0,
-    state: 'Delhi',
-    category: 'Lifestyle',
-    creator: { name: 'David Park', avatar: '' },
-    createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 5,
-    title: 'Favorite cricket format: Test, ODI, or T20?',
-    description: 'Cricket fans weigh in on the most exciting format of the game.',
-    status: 'LIVE',
-    endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
-    totalVotes: 45671,
-    state: 'All India',
-    category: 'Sports',
-    creator: { name: 'Lisa Thompson', avatar: '' },
-    createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 6,
-    title: 'Universal Basic Income: Good idea or bad?',
-    description: 'Economic policy discussion on UBI implementation and effects.',
-    status: 'ENDED',
-    endTime: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-    totalVotes: 3421,
-    state: 'Tamil Nadu',
-    category: 'Politics',
-    creator: { name: 'James Wilson', avatar: '' },
-    createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 7,
-    title: 'Best streaming service for movies in 2024?',
-    description: 'Compare Netflix, Disney+, Prime Video, and more.',
-    status: 'LIVE',
-    endTime: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
-    totalVotes: 18934,
-    state: 'Gujarat',
-    category: 'Entertainment',
-    creator: { name: 'Priya Sharma', avatar: '' },
-    createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 8,
-    title: 'Climate change: Most effective individual action?',
-    description: 'What personal changes make the biggest environmental impact?',
-    status: 'LIVE',
-    endTime: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString(),
-    totalVotes: 9876,
-    state: 'Kerala',
-    category: 'Science',
-    creator: { name: 'Rajesh Kumar', avatar: '' },
-    createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 9,
-    title: 'Crypto regulation: How should governments approach it?',
-    description: 'Balancing innovation with consumer protection in digital assets.',
-    status: 'UPCOMING',
-    endTime: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-    totalVotes: 0,
-    state: 'All India',
-    category: 'Business',
-    creator: { name: 'Anita Desai', avatar: '' },
-    createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-];
-
 export default function ExplorePolls() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -144,11 +35,41 @@ export default function ExplorePolls() {
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [sortBy, setSortBy] = useState<'newest' | 'popular' | 'ending'>('newest');
   const [showFilters, setShowFilters] = useState(false);
-  const [filteredPolls, setFilteredPolls] = useState<Poll[]>(dummyPolls);
+  const [polls, setPolls] = useState<Poll[]>([]);
+  const [filteredPolls, setFilteredPolls] = useState<Poll[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const fetchPolls = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const response = await apiFetch('/api/polls/public?page=0&size=100&sort=createdAt,desc');
+      if (!response.ok) {
+        throw new Error(`Failed to load polls (HTTP ${response.status})`);
+      }
+
+      const data = await response.json();
+      if (!Array.isArray(data.content)) {
+        throw new Error('Poll list response did not contain a content array');
+      }
+      setPolls(data.content);
+    } catch (error) {
+      logger.error('Failed to load public polls', error);
+      setPolls([]);
+      setLoadError('Unable to load polls right now. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchPolls();
+  }, [fetchPolls]);
 
   // Filter polls
   useEffect(() => {
-    let result = [...dummyPolls];
+    let result = [...polls];
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
@@ -187,7 +108,7 @@ export default function ExplorePolls() {
     });
 
     setFilteredPolls(result);
-  }, [searchQuery, selectedCategory, selectedState, selectedStatus, sortBy]);
+  }, [polls, searchQuery, selectedCategory, selectedState, selectedStatus, sortBy]);
 
   const hasActiveFilters = selectedCategory !== 'All' || selectedState !== 'All India' || selectedStatus !== 'All';
 
@@ -344,7 +265,14 @@ export default function ExplorePolls() {
         <section className="py-16 lg:py-24">
           <div className="page-container px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto">
-              {filteredPolls.length > 0 ? (
+              {loading ? (
+                <p className="py-16 text-center text-body-lg text-slate-600 dark:text-slate-400">Loading polls...</p>
+              ) : loadError ? (
+                <div className="py-16 text-center">
+                  <p className="text-body-lg text-slate-600 dark:text-slate-400 mb-4">{loadError}</p>
+                  <Button variant="outline" onClick={() => void fetchPolls()}>Retry</Button>
+                </div>
+              ) : filteredPolls.length > 0 ? (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {filteredPolls.map((poll, index) => (

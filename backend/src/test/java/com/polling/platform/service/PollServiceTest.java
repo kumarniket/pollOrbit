@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class PollServiceTest {
@@ -81,6 +82,7 @@ class PollServiceTest {
         poll.setDescription("Example description");
         poll.setStartTime(Instant.parse("2026-01-01T00:00:00Z"));
         poll.setEndTime(Instant.parse("2026-01-02T00:00:00Z"));
+        poll.setCreatedAt(Instant.parse("2025-12-31T00:00:00Z"));
         poll.setStatus(Poll.PollStatus.LIVE);
 
         PollOption option = new PollOption();
@@ -94,8 +96,18 @@ class PollServiceTest {
         poll.setCreator(creator);
 
         PollRepository pollRepository = mock(PollRepository.class);
-        when(pollRepository.findByStatus(Poll.PollStatus.LIVE, Pageable.unpaged()))
-                .thenReturn(new PageImpl<>(List.of(poll)));
+        Poll upcomingPoll = new Poll();
+        upcomingPoll.setId(8L);
+        upcomingPoll.setTitle("Upcoming poll");
+        upcomingPoll.setStartTime(Instant.parse("2026-01-03T00:00:00Z"));
+        upcomingPoll.setEndTime(Instant.parse("2026-01-04T00:00:00Z"));
+        upcomingPoll.setStatus(Poll.PollStatus.UPCOMING);
+        upcomingPoll.setOptions(List.of());
+
+        when(pollRepository.findByStatusIn(
+                List.of(Poll.PollStatus.LIVE, Poll.PollStatus.UPCOMING, Poll.PollStatus.ENDED),
+                Pageable.unpaged()))
+                .thenReturn(new PageImpl<>(List.of(poll, upcomingPoll)));
 
         PollService service = new PollService(
                 pollRepository,
@@ -105,12 +117,20 @@ class PollServiceTest {
                 mock(DistrictRepository.class),
                 mock(VoteRepository.class));
 
+        var publicPolls = service.getPublicPolls(Pageable.unpaged());
         String response = new ObjectMapper().findAndRegisterModules().writeValueAsString(
-                service.getPublicPolls(Pageable.unpaged()).getContent().get(0));
+                publicPolls.getContent().get(0));
 
+        assertEquals(2, publicPolls.getTotalElements());
         assertTrue(response.contains("Example poll"));
         assertTrue(response.contains("Yes"));
+        assertEquals(Instant.parse("2025-12-31T00:00:00Z"),
+                publicPolls.getContent().get(0).getCreatedAt());
         assertFalse(response.contains("auth0|private"));
         assertFalse(response.contains("private@example.com"));
+        assertEquals("UPCOMING", publicPolls.getContent().get(1).getStatus());
+        verify(pollRepository).findByStatusIn(
+                List.of(Poll.PollStatus.LIVE, Poll.PollStatus.UPCOMING, Poll.PollStatus.ENDED),
+                Pageable.unpaged());
     }
 }

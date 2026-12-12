@@ -11,6 +11,7 @@ public class PollDetailResponse {
     private String description;
     private Instant startTime;
     private Instant endTime;
+    private Instant createdAt;
     private String status;
     private List<OptionDto> options;
     private LocationDto country;

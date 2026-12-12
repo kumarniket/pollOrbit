@@ -11,7 +11,8 @@ import { Badge } from '@/components/ui/Badge';
 import { AnimatedBackground } from '@/components/ui/AnimatedBackground';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { logger } from '@/lib/logger';
-import { ArrowLeftIcon, ShareIcon, BookmarkIcon, FlagIcon, ChartBarIcon, ClockIcon, MapPinIcon, UserCircleIcon, LockClosedIcon } from '@heroicons/react/24/outline';
+import { apiFetch } from '@/lib/api';
+import { ArrowLeftIcon, ShareIcon, BookmarkIcon, FlagIcon, ChartBarIcon, ClockIcon, MapPinIcon, UserCircleIcon } from '@heroicons/react/24/outline';
 
 interface PollOption {
   id: number;
@@ -26,14 +27,13 @@ interface PollDetail {
   description: string;
   startTime: string;
   endTime: string;
-  status: 'LIVE' | 'UPCOMING' | 'ENDED' | 'DRAFT';
+  status: 'LIVE' | 'UPCOMING' | 'ENDED' | 'DRAFT' | 'CLOSED';
   options: PollOption[];
   totalVotes?: number;
   state?: { name: string } | string;
   category?: string;
   creator?: { name: string; avatar?: string; id: string };
   createdAt?: string;
-  isPublic?: boolean;
   allowMultipleVotes?: boolean;
 }
 
@@ -42,37 +42,19 @@ const statusConfig = {
   UPCOMING: { variant: 'primary' as const, label: 'Upcoming', bg: 'bg-blue-500/10 text-blue-700 dark:text-blue-400 dark:bg-blue-500/10' },
   ENDED: { variant: 'default' as const, label: 'Ended', bg: 'bg-slate-500/10 text-slate-700 dark:text-slate-400 dark:bg-slate-500/10' },
   DRAFT: { variant: 'outline' as const, label: 'Draft', bg: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 dark:bg-amber-500/10' },
-};
-
-const dummyPoll: PollDetail = {
-  id: 1,
-  title: 'Is Electric Vehicle the future of transportation?',
-  description: 'A comprehensive poll on the future of mobility and sustainable transportation. With major automakers committing to electric lineups and governments setting ambitious EV targets, we want to know what you think about the transition to electric vehicles.',
-  status: 'LIVE',
-  startTime: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-  endTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-  totalVotes: 12543,
-  state: 'Maharashtra',
-  category: 'Technology',
-  creator: { name: 'Sarah Chen', avatar: '', id: 'auth0|123' },
-  createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-  isPublic: true,
-  allowMultipleVotes: false,
-  options: [
-    { id: 1, optionText: 'Yes, absolutely - EVs are the future', voteCount: 7842, percentage: 62.5 },
-    { id: 2, optionText: 'Maybe, but infrastructure needs improvement first', voteCount: 3124, percentage: 24.9 },
-    { id: 3, optionText: 'No, hydrogen/alternative fuels are better', voteCount: 987, percentage: 7.9 },
-    { id: 4, optionText: 'Unsure - need more information', voteCount: 590, percentage: 4.7 },
-  ],
+  CLOSED: { variant: 'default' as const, label: 'Closed', bg: 'bg-slate-500/10 text-slate-700 dark:text-slate-400 dark:bg-slate-500/10' },
 };
 
 export default function PollDetailPage() {
-  const { getAccessTokenSilently, isAuthenticated, loginWithRedirect, user } = useAuth0();
+  const { getAccessTokenSilently, isAuthenticated, loginWithRedirect } = useAuth0();
   const [pollId, setPollId] = useState('');
   const [poll, setPoll] = useState<PollDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [voting, setVoting] = useState(false);
   const [votedOption, setVotedOption] = useState<number | null>(null);
+  const [hasVoted, setHasVoted] = useState(false);
+  const [voteError, setVoteError] = useState('');
   const [showShare, setShowShare] = useState(false);
 
   const signInToVote = () => {
@@ -84,7 +66,8 @@ export default function PollDetailPage() {
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('id');
-    if (!id) {
+    if (!id || !/^\d+$/.test(id)) {
+      setLoadError('A valid poll ID was not provided.');
       setLoading(false);
       return;
     }
@@ -94,12 +77,57 @@ export default function PollDetailPage() {
   useEffect(() => {
     if (!pollId) return;
 
-    const timeout = window.setTimeout(() => {
-      setPoll(dummyPoll);
-      setLoading(false);
-    }, 500);
+    let active = true;
+    setLoading(true);
+    setPoll(null);
+    setLoadError('');
+    setVotedOption(null);
+    setHasVoted(false);
 
-    return () => window.clearTimeout(timeout);
+    const fetchPoll = async () => {
+      try {
+        const response = await apiFetch(`/api/polls/${encodeURIComponent(pollId)}`);
+        if (!response.ok) {
+          throw new Error(response.status === 404
+            ? 'The poll you are looking for does not exist.'
+            : `Failed to load poll (HTTP ${response.status})`);
+        }
+
+        const pollData: PollDetail = await response.json();
+        if (String(pollData.id) !== pollId) {
+          throw new Error('The API returned a different poll than the one requested.');
+        }
+
+        let detailedPoll = pollData;
+        try {
+          const analyticsResponse = await apiFetch(`/api/analytics/poll/${encodeURIComponent(pollId)}`);
+          if (analyticsResponse.ok) {
+            const analytics = await analyticsResponse.json();
+            detailedPoll = {
+              ...pollData,
+              totalVotes: analytics.totalVotes,
+              options: pollData.options.map(option => ({
+                ...option,
+                voteCount: analytics.optionVoteCounts?.[option.optionText] || 0,
+                percentage: analytics.optionPercentages?.[option.optionText] || 0,
+              })),
+            };
+          }
+        } catch (error) {
+          logger.error('Failed to load poll analytics', error, { pollId });
+        }
+
+        if (active) setPoll(detailedPoll);
+      } catch (error) {
+        logger.error('Failed to load poll details', error, { pollId });
+        if (active) setLoadError(error instanceof Error ? error.message : 'Failed to load poll details.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void fetchPoll();
+    return () => { active = false; };
   }, [pollId]);
 
   const handleVote = async (optionId: number) => {
@@ -108,24 +136,40 @@ export default function PollDetailPage() {
       return;
     }
     setVoting(true);
+    setVoteError('');
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 800));
-      const option = poll?.options.find(o => o.id === optionId);
-      if (option) {
-        option.voteCount = (option.voteCount || 0) + 1;
-        const total = (poll?.totalVotes || 0) + 1;
-        if (poll) {
-          poll.totalVotes = total;
-          poll.options.forEach(o => {
-            o.percentage = ((o.voteCount || 0) / total) * 100;
-          });
-        }
-        setVotedOption(optionId);
-        setPoll({ ...poll! });
+      if (!poll) throw new Error('Poll details are not loaded');
+      const token = await getAccessTokenSilently();
+      const response = await apiFetch('/api/vote', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ pollId: poll.id, optionId }),
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to submit vote (HTTP ${response.status})`);
+      }
+
+      setVotedOption(optionId);
+      setHasVoted(true);
+      const analyticsResponse = await apiFetch(`/api/analytics/poll/${poll.id}`);
+      if (analyticsResponse.ok) {
+        const analytics = await analyticsResponse.json();
+        setPoll(current => current ? {
+          ...current,
+          totalVotes: analytics.totalVotes,
+          options: current.options.map(option => ({
+            ...option,
+            voteCount: analytics.optionVoteCounts?.[option.optionText] || 0,
+            percentage: analytics.optionPercentages?.[option.optionText] || 0,
+          })),
+        } : current);
       }
     } catch (error) {
       logger.error('Failed to submit vote', error, { pollId, optionId });
+      setVoteError(error instanceof Error ? error.message : 'Failed to submit vote.');
     } finally {
       setVoting(false);
     }
@@ -177,8 +221,12 @@ export default function PollDetailPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h2 className="font-display font-semibold text-heading-lg text-slate-900 dark:text-white mb-3">Poll not found</h2>
-            <p className="text-body-lg text-slate-600 dark:text-slate-400 mb-8">The poll you're looking for doesn't exist or has been removed.</p>
+            <h2 className="font-display font-semibold text-heading-lg text-slate-900 dark:text-white mb-3">
+              {loadError.includes('does not exist') ? 'Poll not found' : 'Unable to load poll'}
+            </h2>
+            <p className="text-body-lg text-slate-600 dark:text-slate-400 mb-8">
+              {loadError || 'The poll you are looking for could not be loaded.'}
+            </p>
             <Button leftIcon={<ArrowLeftIcon className="w-5 h-5" />} onClick={() => window.history.back()}>
               Back to Explore
             </Button>
@@ -189,11 +237,10 @@ export default function PollDetailPage() {
     );
   }
 
-  const status = statusConfig[poll.status];
+  const status = statusConfig[poll.status] || statusConfig.ENDED;
   const isLive = poll.status === 'LIVE';
   const isEnded = poll.status === 'ENDED';
-  const canVote = isLive && isAuthenticated && !votedOption;
-  const hasVoted = !!votedOption;
+  const canVote = isLive && isAuthenticated && !hasVoted;
   const location = typeof poll.state === 'object' && poll.state !== null ? poll.state.name : (poll.state || 'All India');
   const timeRemaining = poll.endTime ? getTimeRemaining(poll.endTime) : null;
 
@@ -220,12 +267,6 @@ export default function PollDetailPage() {
                   {poll.category && (
                     <Badge variant="outline" size="md">
                       {poll.category}
-                    </Badge>
-                  )}
-                  {!poll.isPublic && (
-                    <Badge variant="warning" size="md">
-                      <LockClosedIcon className="w-3 h-3" aria-hidden="true" />
-                      Private
                     </Badge>
                   )}
                 </div>
@@ -377,6 +418,10 @@ export default function PollDetailPage() {
                       );
                     })}
                   </div>
+
+                    {voteError && (
+                      <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">{voteError}</p>
+                    )}
 
                   {hasVoted && (
                     <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl flex items-center gap-3">
