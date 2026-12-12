@@ -8,7 +8,8 @@ app-test/
 ├── package.json          # Playwright & TypeScript dependencies and scripts
 ├── playwright.config.ts  # Playwright configuration (reports, screenshots, retries, baseURL)
 ├── ui.spec.ts            # UI scenario automation (screens, button audits, form checks)
-└── api.spec.ts           # API automation & endpoint health checks (CRUD, status codes, latency)
+├── api.spec.ts           # API automation & endpoint health checks
+└── poll-flow.spec.ts     # Mocked API test for Explore-to-poll-detail navigation
 ```
 
 ---
@@ -46,7 +47,17 @@ npm run test:api -- --grep "Environment: Local"
 
 Set `API_BASE_URL` to override the local backend origin (default `http://localhost:8080`). The live backend URL is configured in `base.config.ts`.
 
-### 4. Run All Tests & View HTML Report
+### 4. Verify Explore-to-detail poll navigation
+
+Start the frontend with `npm run dev` from the `frontend` folder, then run this from `app-test`:
+
+```bash
+npx playwright test poll-flow.spec.ts --reporter=line
+```
+
+This test stubs the public poll, poll detail, and analytics API responses. It checks that an API-backed poll appears in Explore and that opening its card displays the same poll ID/title on the detail page. It does not test Auth0, create a real poll, or modify live votes. The default UI URL is `http://localhost:3000`; set `BASE_URL` if the frontend uses a different port.
+
+### 5. Run All Tests & View HTML Report
 ```bash
 npm test
 npm run report
