@@ -26,9 +26,12 @@ export default function CreatePollPage() {
   const [countries, setCountries] = useState<LocationOption[]>([]);
   const [states, setStates] = useState<LocationOption[]>([]);
   const [districts, setDistricts] = useState<LocationOption[]>([]);
+  const [loadingDistricts, setLoadingDistricts] = useState(false);
+  const [districtsError, setDistrictsError] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<number | ''>('');
   const [selectedState, setSelectedState] = useState<number | ''>('');
   const [selectedDistrict, setSelectedDistrict] = useState<number | ''>('');
+  const districtRequestId = useRef(0);
 
   useEffect(() => {
     fetchCountries();
@@ -76,14 +79,30 @@ export default function CreatePollPage() {
   };
 
   const fetchDistricts = async (stateId: number) => {
+    const requestId = ++districtRequestId.current;
+    setLoadingDistricts(true);
+    setDistrictsError(false);
+    setDistricts([]);
+    setSelectedDistrict('');
+
     try {
       const res = await apiFetch(`/api/locations/states/${stateId}/districts`);
+      if (requestId !== districtRequestId.current) return;
+
       if (res.ok) {
         const data = await res.json();
+        if (requestId !== districtRequestId.current) return;
         setDistricts(data.map((d: any) => ({ id: d.id, name: d.name })));
-        setSelectedDistrict('');
+      } else {
+        setDistrictsError(true);
       }
-    } catch (error) { logger.error('Failed to fetch districts', error, { stateId }); }
+    } catch (error) {
+      if (requestId !== districtRequestId.current) return;
+      logger.error('Failed to fetch districts', error, { stateId });
+      setDistrictsError(true);
+    } finally {
+      if (requestId === districtRequestId.current) setLoadingDistricts(false);
+    }
   };
 
   const handleOptionChange = (index: number, value: string) => {
@@ -198,6 +217,13 @@ export default function CreatePollPage() {
                 onChange={(e) => {
                   const val = e.target.value ? Number(e.target.value) : '';
                   setSelectedCountry(val);
+                  setStates([]);
+                  setSelectedState('');
+                  setDistricts([]);
+                  setSelectedDistrict('');
+                  setLoadingDistricts(false);
+                  setDistrictsError(false);
+                  districtRequestId.current += 1;
                   if (val) fetchStates(val);
                 }}
                 className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white"
@@ -207,18 +233,25 @@ export default function CreatePollPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">State / Union Territory</label>
               <select
                 value={selectedState}
                 onChange={(e) => {
                   const val = e.target.value ? Number(e.target.value) : '';
                   setSelectedState(val);
                   if (val) fetchDistricts(val);
+                  else {
+                    districtRequestId.current += 1;
+                    setDistricts([]);
+                    setSelectedDistrict('');
+                    setLoadingDistricts(false);
+                    setDistrictsError(false);
+                  }
                 }}
                 disabled={states.length === 0}
                 className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white"
               >
-                <option value="">Select State</option>
+                <option value="">Select State / Union Territory</option>
                 {states.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>
@@ -227,12 +260,31 @@ export default function CreatePollPage() {
               <select
                 value={selectedDistrict}
                 onChange={(e) => setSelectedDistrict(e.target.value ? Number(e.target.value) : '')}
-                disabled={districts.length === 0}
+                disabled={!selectedState || loadingDistricts || districtsError || districts.length === 0}
                 className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white"
               >
-                <option value="">Select District</option>
+                <option value="">
+                  {!selectedState
+                    ? 'Select a state first'
+                    : loadingDistricts
+                      ? 'Loading districts...'
+                      : districtsError
+                        ? 'Could not load districts'
+                        : districts.length === 0
+                          ? 'No districts available for this state'
+                          : 'Select District'}
+                </option>
                 {districts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
+              {districtsError && selectedState && (
+                <button
+                  type="button"
+                  onClick={() => fetchDistricts(Number(selectedState))}
+                  className="mt-2 text-sm text-accent underline"
+                >
+                  Retry loading districts
+                </button>
+              )}
             </div>
           </div>
         </div>

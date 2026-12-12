@@ -21,6 +21,13 @@ spring:
           jwk-set-uri: https://${AUTH0_DOMAIN}/.well-known/jwks.json
           audiences: ${AUTH0_AUDIENCE}
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
 server:
   port: 8080
 

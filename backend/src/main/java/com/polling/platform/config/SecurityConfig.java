@@ -27,6 +27,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .cors(Customizer.withDefaults())
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/api/polls/my", "/api/polls/voted", "/api/polls/voted/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/polls/public", "/api/polls/public/**").permitAll()
                 .requestMatchers("/ws/**").permitAll()

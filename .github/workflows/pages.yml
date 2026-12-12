@@ -47,6 +47,16 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      - name: Validate frontend API URL
+        if: github.event_name != 'pull_request'
+        env:
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+        run: |
+          if [[ ! "$NEXT_PUBLIC_API_URL" =~ ^https://[^/]+$ ]]; then
+            echo "::error::Set the NEXT_PUBLIC_API_URL Actions secret to the backend HTTPS origin, for example https://pollorbit.onrender.com"
+            exit 1
+          fi
+
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci --legacy-peer-deps

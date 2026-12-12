@@ -1,0 +1,561 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "api.spec.ts"
+    ],
+    "configFile": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\playwright.config.ts",
+    "rootDir": "C:/Users/niket/Git/pollOrbit/app-test",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 8
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/niket/Git/pollOrbit/app-test/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 8
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/niket/Git/pollOrbit/app-test",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 8
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\niket\\Git\\pollOrbit\\app-test",
+        "snapshotDir": "C:\\Users\\niket\\Git\\pollOrbit\\app-test",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://localhost:3000",
+          "trace": "on-first-retry",
+          "screenshot": "on",
+          "video": "retain-on-failure",
+          "actionTimeout": 60000,
+          "navigationTimeout": 60000,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "html",
+        {
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/test-results.json"
+        }
+      ],
+      [
+        "list",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 8,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "api.spec.ts",
+      "file": "api.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "PollOrbit API audit",
+          "file": "api.spec.ts",
+          "line": 29,
+          "column": 6,
+          "specs": [],
+          "suites": [
+            {
+              "title": "Environment: Local (http://localhost:8080)",
+              "file": "api.spec.ts",
+              "line": 31,
+              "column": 10,
+              "specs": [
+                {
+                  "title": "Health endpoint reports UP",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 65,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-12T05:34:21.770Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "1ea1b1599cbc08f16936-5fa3527a638a686592c9",
+                  "file": "api.spec.ts",
+                  "line": 32,
+                  "column": 7
+                },
+                {
+                  "title": "Swagger UI and OpenAPI spec expose every HTTP operation",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "passed",
+                          "duration": 69,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-12T05:34:21.752Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "1ea1b1599cbc08f16936-05fa7c57ed4b1bfb7ca3",
+                  "file": "api.spec.ts",
+                  "line": 38,
+                  "column": 7
+                },
+                {
+                  "title": "Public polls endpoint returns a paginated JSON response",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 2,
+                          "parallelIndex": 2,
+                          "status": "passed",
+                          "duration": 75,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-12T05:34:21.804Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "1ea1b1599cbc08f16936-413d8d260a04b82d4e98",
+                  "file": "api.spec.ts",
+                  "line": 59,
+                  "column": 7
+                },
+                {
+                  "title": "Location APIs return the complete India district catalog",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 3,
+                          "parallelIndex": 3,
+                          "status": "passed",
+                          "duration": 226,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-12T05:34:21.798Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "1ea1b1599cbc08f16936-9c1066c604bebab2dba8",
+                  "file": "api.spec.ts",
+                  "line": 67,
+                  "column": 7
+                },
+                {
+                  "title": "Protected write and account endpoints reject anonymous requests",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 4,
+                          "parallelIndex": 4,
+                          "status": "passed",
+                          "duration": 71,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-12T05:34:21.786Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "1ea1b1599cbc08f16936-433e1626dd07707ceabd",
+                  "file": "api.spec.ts",
+                  "line": 103,
+                  "column": 7
+                }
+              ]
+            },
+            {
+              "title": "Environment: Live (https://pollorbit.onrender.com)",
+              "file": "api.spec.ts",
+              "line": 31,
+              "column": 10,
+              "specs": [
+                {
+                  "title": "Health endpoint reports UP",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 5,
+                          "parallelIndex": 5,
+                          "status": "passed",
+                          "duration": 5607,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-12T05:34:21.830Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "1ea1b1599cbc08f16936-ad84727ceaa1c9050c3e",
+                  "file": "api.spec.ts",
+                  "line": 32,
+                  "column": 7
+                },
+                {
+                  "title": "Swagger UI and OpenAPI spec expose every HTTP operation",
+                  "ok": false,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 6,
+                          "parallelIndex": 6,
+                          "status": "failed",
+                          "duration": 2778,
+                          "error": {
+                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m",
+                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n    at C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts:43:37",
+                            "location": {
+                              "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
+                              "column": 37,
+                              "line": 43
+                            },
+                            "snippet": " \u001b[90m 41 |\u001b[39m           request\u001b[33m.\u001b[39mget(\u001b[32m`${env.apiUrl}/v3/api-docs`\u001b[39m)\n \u001b[90m 42 |\u001b[39m         ])\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 43 |\u001b[39m         expect(uiResponse\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m200\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 44 |\u001b[39m         expect(specResponse\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m200\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 45 |\u001b[39m\n \u001b[90m 46 |\u001b[39m         \u001b[36mconst\u001b[39m spec \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m specResponse\u001b[33m.\u001b[39mjson()\u001b[33m;\u001b[39m"
+                          },
+                          "errors": [
+                            {
+                              "location": {
+                                "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
+                                "column": 37,
+                                "line": 43
+                              },
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n\n  41 |           request.get(`${env.apiUrl}/v3/api-docs`)\n  42 |         ]);\n> 43 |         expect(uiResponse.status()).toBe(200);\n     |                                     ^\n  44 |         expect(specResponse.status()).toBe(200);\n  45 |\n  46 |         const spec = await specResponse.json();\n    at C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts:43:37"
+                            }
+                          ],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-12T05:34:21.847Z",
+                          "annotations": [],
+                          "attachments": [
+                            {
+                              "name": "error-context",
+                              "contentType": "text/markdown",
+                              "path": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\test-results\\api-PollOrbit-API-audit-En-bf876-expose-every-HTTP-operation-chromium\\error-context.md"
+                            }
+                          ],
+                          "errorLocation": {
+                            "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
+                            "column": 37,
+                            "line": 43
+                          }
+                        }
+                      ],
+                      "status": "unexpected"
+                    }
+                  ],
+                  "id": "1ea1b1599cbc08f16936-1dfd0e9804fce0651355",
+                  "file": "api.spec.ts",
+                  "line": 38,
+                  "column": 7
+                },
+                {
+                  "title": "Public polls endpoint returns a paginated JSON response",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 7,
+                          "parallelIndex": 7,
+                          "status": "passed",
+                          "duration": 4120,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-12T05:34:21.809Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "1ea1b1599cbc08f16936-cf14de346e8ffdb07145",
+                  "file": "api.spec.ts",
+                  "line": 59,
+                  "column": 7
+                },
+                {
+                  "title": "Location APIs return the complete India district catalog",
+                  "ok": false,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "failed",
+                          "duration": 1097,
+                          "error": {
+                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m36\u001b[39m\nReceived length: \u001b[31m28\u001b[39m\nReceived array:  \u001b[31m[{\"id\": 1, \"name\": \"Andhra Pradesh\"}, {\"id\": 2, \"name\": \"Arunachal Pradesh\"}, {\"id\": 3, \"name\": \"Assam\"}, {\"id\": 4, \"name\": \"Bihar\"}, {\"id\": 5, \"name\": \"Chhattisgarh\"}, {\"id\": 6, \"name\": \"Goa\"}, {\"id\": 7, \"name\": \"Gujarat\"}, {\"id\": 8, \"name\": \"Haryana\"}, {\"id\": 9, \"name\": \"Himachal Pradesh\"}, {\"id\": 10, \"name\": \"Jharkhand\"}, …]\u001b[39m",
+                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m36\u001b[39m\nReceived length: \u001b[31m28\u001b[39m\nReceived array:  \u001b[31m[{\"id\": 1, \"name\": \"Andhra Pradesh\"}, {\"id\": 2, \"name\": \"Arunachal Pradesh\"}, {\"id\": 3, \"name\": \"Assam\"}, {\"id\": 4, \"name\": \"Bihar\"}, {\"id\": 5, \"name\": \"Chhattisgarh\"}, {\"id\": 6, \"name\": \"Goa\"}, {\"id\": 7, \"name\": \"Gujarat\"}, {\"id\": 8, \"name\": \"Haryana\"}, {\"id\": 9, \"name\": \"Himachal Pradesh\"}, {\"id\": 10, \"name\": \"Jharkhand\"}, …]\u001b[39m\n    at C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts:81:24",
+                            "location": {
+                              "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
+                              "column": 24,
+                              "line": 81
+                            },
+                            "snippet": " \u001b[90m 79 |\u001b[39m         expect(statesResponse\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m200\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 80 |\u001b[39m         \u001b[36mconst\u001b[39m states \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m statesResponse\u001b[33m.\u001b[39mjson()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 81 |\u001b[39m         expect(states)\u001b[33m.\u001b[39mtoHaveLength(\u001b[35m36\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 82 |\u001b[39m\n \u001b[90m 83 |\u001b[39m         \u001b[36mlet\u001b[39m districtCount \u001b[33m=\u001b[39m \u001b[35m0\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 84 |\u001b[39m         \u001b[36mfor\u001b[39m (\u001b[36mlet\u001b[39m index \u001b[33m=\u001b[39m \u001b[35m0\u001b[39m\u001b[33m;\u001b[39m index \u001b[33m<\u001b[39m states\u001b[33m.\u001b[39mlength\u001b[33m;\u001b[39m index \u001b[33m+=\u001b[39m \u001b[35m4\u001b[39m) {"
+                          },
+                          "errors": [
+                            {
+                              "location": {
+                                "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
+                                "column": 24,
+                                "line": 81
+                              },
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m36\u001b[39m\nReceived length: \u001b[31m28\u001b[39m\nReceived array:  \u001b[31m[{\"id\": 1, \"name\": \"Andhra Pradesh\"}, {\"id\": 2, \"name\": \"Arunachal Pradesh\"}, {\"id\": 3, \"name\": \"Assam\"}, {\"id\": 4, \"name\": \"Bihar\"}, {\"id\": 5, \"name\": \"Chhattisgarh\"}, {\"id\": 6, \"name\": \"Goa\"}, {\"id\": 7, \"name\": \"Gujarat\"}, {\"id\": 8, \"name\": \"Haryana\"}, {\"id\": 9, \"name\": \"Himachal Pradesh\"}, {\"id\": 10, \"name\": \"Jharkhand\"}, …]\u001b[39m\n\n  79 |         expect(statesResponse.status()).toBe(200);\n  80 |         const states = await statesResponse.json();\n> 81 |         expect(states).toHaveLength(36);\n     |                        ^\n  82 |\n  83 |         let districtCount = 0;\n  84 |         for (let index = 0; index < states.length; index += 4) {\n    at C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts:81:24"
+                            }
+                          ],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-12T05:34:21.860Z",
+                          "annotations": [],
+                          "attachments": [
+                            {
+                              "name": "error-context",
+                              "contentType": "text/markdown",
+                              "path": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\test-results\\api-PollOrbit-API-audit-En-d8a73-lete-India-district-catalog-chromium\\error-context.md"
+                            }
+                          ],
+                          "errorLocation": {
+                            "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
+                            "column": 24,
+                            "line": 81
+                          }
+                        }
+                      ],
+                      "status": "unexpected"
+                    }
+                  ],
+                  "id": "1ea1b1599cbc08f16936-87732e730747231a21e2",
+                  "file": "api.spec.ts",
+                  "line": 67,
+                  "column": 7
+                },
+                {
+                  "title": "Protected write and account endpoints reject anonymous requests",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "chromium",
+                      "projectName": "chromium",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 2731,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-12T05:34:21.872Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "1ea1b1599cbc08f16936-a744cde1334b46fe709d",
+                  "file": "api.spec.ts",
+                  "line": 103,
+                  "column": 7
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-12T05:34:21.170Z",
+    "duration": 6326.904,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}
