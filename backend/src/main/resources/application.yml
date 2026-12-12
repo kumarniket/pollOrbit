@@ -1,4 +1,6 @@
 spring:
+  application:
+    name: poll-orbit-backend
   datasource:
     url: jdbc:postgresql://localhost:5432/pollorbit
     username: ${DB_USERNAME}
@@ -25,3 +27,9 @@ server:
 app:
   cors:
     allowed-origin: ${FRONTEND_ORIGIN:http://localhost:3000}
+
+logging:
+  level:
+    com.polling.platform: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{36} - %msg%n"

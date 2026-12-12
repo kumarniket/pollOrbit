@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { AnimatedBackground } from '@/components/ui/AnimatedBackground';
 import { cn, formatRelativeTime } from '@/lib/utils';
+import { logger } from '@/lib/logger';
 import { ArrowLeftIcon, ShareIcon, BookmarkIcon, FlagIcon, ChartBarIcon, ClockIcon, MapPinIcon, UserCircleIcon, LockClosedIcon } from '@heroicons/react/24/outline';
 
 interface PollOption {
@@ -124,7 +125,7 @@ export default function PollDetailPage() {
         setPoll({ ...poll! });
       }
     } catch (error) {
-      console.error('Vote error', error);
+      logger.error('Failed to submit vote', error, { pollId, optionId });
     } finally {
       setVoting(false);
     }

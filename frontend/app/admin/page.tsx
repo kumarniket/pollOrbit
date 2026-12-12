@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { apiUrl } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 interface AdminStats {
   totalUsers: number;
@@ -47,44 +48,44 @@ export default function AdminDashboard() {
   const fetchStats = async () => {
     try {
       const token = await getAccessTokenSilently();
-      const res = await fetch(apiUrl('/api/admin/stats'), {
+      const res = await apiFetch('/api/admin/stats', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) setStats(await res.json());
-    } catch (error) { console.error('Failed to fetch stats', error); }
+    } catch (error) { logger.error('Failed to fetch admin stats', error); }
   };
 
   const fetchUsers = async () => {
     try {
       const token = await getAccessTokenSilently();
-      const res = await fetch(apiUrl('/api/admin/users?size=50'), {
+      const res = await apiFetch('/api/admin/users?size=50', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
         const data = await res.json();
         setUsers(data.content || []);
       }
-    } catch (error) { console.error('Failed to fetch users', error); }
+    } catch (error) { logger.error('Failed to fetch admin users', error); }
   };
 
   const fetchPolls = async () => {
     try {
       const token = await getAccessTokenSilently();
-      const res = await fetch(apiUrl('/api/admin/polls?size=50'), {
+      const res = await apiFetch('/api/admin/polls?size=50', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
         const data = await res.json();
         setPolls(data.content || []);
       }
-    } catch (error) { console.error('Failed to fetch polls', error); }
+    } catch (error) { logger.error('Failed to fetch admin polls', error); }
   };
 
   const handleDeletePoll = async (pollId: number) => {
     if (!confirm('Are you sure you want to delete this poll?')) return;
     try {
       const token = await getAccessTokenSilently();
-      const res = await fetch(apiUrl(`/api/admin/polls/${pollId}`), {
+      const res = await apiFetch(`/api/admin/polls/${pollId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -92,7 +93,7 @@ export default function AdminDashboard() {
         fetchPolls();
         fetchStats();
       }
-    } catch (error) { console.error('Failed to delete poll', error); }
+    } catch (error) { logger.error('Failed to delete poll', error, { pollId }); }
   };
 
   if (!isAuthenticated) {

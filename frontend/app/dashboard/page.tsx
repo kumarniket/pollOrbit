@@ -4,7 +4,8 @@ import { useAuth0 } from '@auth0/auth0-react';
 import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { apiUrl } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 interface UserPollSummary {
   id: number;
@@ -38,7 +39,7 @@ export default function UserDashboard() {
   const fetchMyPolls = async () => {
     try {
       const token = await getAccessTokenSilently();
-      const res = await fetch(apiUrl('/api/polls/my'), {
+      const res = await apiFetch('/api/polls/my', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -46,7 +47,7 @@ export default function UserDashboard() {
         setCreatedPolls(data);
       }
     } catch (error) {
-      console.error('Failed to fetch polls', error);
+      logger.error('Failed to fetch user polls', error);
     } finally {
       setLoadingCreated(false);
     }
@@ -56,7 +57,7 @@ export default function UserDashboard() {
     try {
       setLoadingVoted(true);
       const token = await getAccessTokenSilently();
-      const res = await fetch(apiUrl('/api/polls/voted'), {
+      const res = await apiFetch('/api/polls/voted', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -64,7 +65,7 @@ export default function UserDashboard() {
         setVotedPolls(data);
       }
     } catch (error) {
-      console.error('Failed to fetch voted polls', error);
+      logger.error('Failed to fetch voted polls', error);
     } finally {
       setLoadingVoted(false);
     }

@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
-import { apiUrl } from '@/lib/api';
+import { apiFetch, apiUrl } from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 interface AnalyticsData {
   pollId: number;
@@ -18,13 +19,13 @@ export default function PollDashboard({ pollId }: { pollId: number }) {
 
   const fetchAnalytics = async () => {
     try {
-      const res = await fetch(apiUrl(`/api/analytics/poll/${pollId}`));
+      const res = await apiFetch(`/api/analytics/poll/${pollId}`);
       if (res.ok) {
         const data = await res.json();
         setAnalytics(data);
       }
     } catch (error) {
-      console.error('Failed to fetch analytics', error);
+      logger.error('Failed to fetch poll analytics', error, { pollId });
     } finally {
       setLoading(false);
     }

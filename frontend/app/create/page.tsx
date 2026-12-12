@@ -4,7 +4,8 @@ import { useAuth0 } from '@auth0/auth0-react';
 import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { apiUrl } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 interface LocationOption { id: number; name: string; }
 
@@ -47,7 +48,7 @@ export default function CreatePollPage() {
 
   const fetchCountries = async () => {
     try {
-      const res = await fetch(apiUrl('/api/locations/countries'));
+      const res = await apiFetch('/api/locations/countries');
       if (res.ok) {
         const data = await res.json();
         setCountries(data.map((c: any) => ({ id: c.id, name: c.name })));
@@ -58,12 +59,12 @@ export default function CreatePollPage() {
           fetchStates(india.id);
         }
       }
-    } catch (error) { console.error('Failed to fetch countries', error); }
+    } catch (error) { logger.error('Failed to fetch countries', error); }
   };
 
   const fetchStates = async (countryId: number) => {
     try {
-      const res = await fetch(apiUrl(`/api/locations/countries/${countryId}/states`));
+      const res = await apiFetch(`/api/locations/countries/${countryId}/states`);
       if (res.ok) {
         const data = await res.json();
         setStates(data.map((s: any) => ({ id: s.id, name: s.name })));
@@ -71,18 +72,18 @@ export default function CreatePollPage() {
         setSelectedState('');
         setSelectedDistrict('');
       }
-    } catch (error) { console.error('Failed to fetch states', error); }
+    } catch (error) { logger.error('Failed to fetch states', error, { countryId }); }
   };
 
   const fetchDistricts = async (stateId: number) => {
     try {
-      const res = await fetch(apiUrl(`/api/locations/states/${stateId}/districts`));
+      const res = await apiFetch(`/api/locations/states/${stateId}/districts`);
       if (res.ok) {
         const data = await res.json();
         setDistricts(data.map((d: any) => ({ id: d.id, name: d.name })));
         setSelectedDistrict('');
       }
-    } catch (error) { console.error('Failed to fetch districts', error); }
+    } catch (error) { logger.error('Failed to fetch districts', error, { stateId }); }
   };
 
   const handleOptionChange = (index: number, value: string) => {
@@ -105,7 +106,7 @@ export default function CreatePollPage() {
     setLoading(true);
     try {
       const token = await getAccessTokenSilently();
-      const response = await fetch(apiUrl('/api/polls'), {
+      const response = await apiFetch('/api/polls', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -129,7 +130,7 @@ export default function CreatePollPage() {
         alert('Failed to create poll');
       }
     } catch (error) {
-      console.error('Error creating poll:', error);
+      logger.error('Failed to create poll', error);
     } finally {
       setLoading(false);
     }
