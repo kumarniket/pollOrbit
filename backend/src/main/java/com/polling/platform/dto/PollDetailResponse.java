@@ -13,6 +13,8 @@ public class PollDetailResponse {
     private Instant endTime;
     private Instant createdAt;
     private String status;
+    private String category;
+    private Long totalVotes;
     private List<OptionDto> options;
     private LocationDto country;
     private LocationDto state;

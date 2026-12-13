@@ -12,6 +12,7 @@ import com.polling.platform.repository.CountryRepository;
 import com.polling.platform.entity.District;
 import com.polling.platform.repository.DistrictRepository;
 import com.polling.platform.repository.PollRepository;
+import com.polling.platform.repository.PollVoteCount;
 import com.polling.platform.repository.StateRepository;
 import com.polling.platform.repository.UserRepository;
 import com.polling.platform.repository.VoteRepository;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,6 +47,7 @@ public class PollService {
         poll.setCreator(creator);
         poll.setTitle(request.getTitle());
         poll.setDescription(request.getDescription());
+        poll.setCategory(request.getCategory());
         poll.setStartTime(request.getStartTime());
         poll.setEndTime(request.getEndTime());
         poll.setStatus(Poll.PollStatus.UPCOMING);
@@ -70,7 +73,7 @@ public class PollService {
         }).collect(Collectors.toList());
 
         poll.setOptions(options);
-        return toPollDetailResponse(pollRepository.save(poll));
+        return toPollDetailResponse(pollRepository.save(poll), 0);
     }
 
     @Transactional(readOnly = true)
@@ -78,10 +81,10 @@ public class PollService {
         Poll poll = pollRepository.findById(pollId)
                 .orElseThrow(() -> new RuntimeException("Poll not found"));
 
-        return toPollDetailResponse(poll);
+        return toPollDetailResponse(poll, voteRepository.countByPollId(pollId));
     }
 
-    private PollDetailResponse toPollDetailResponse(Poll poll) {
+    private PollDetailResponse toPollDetailResponse(Poll poll, long totalVotes) {
         PollDetailResponse response = new PollDetailResponse();
         response.setId(poll.getId());
         response.setTitle(poll.getTitle());
@@ -90,6 +93,8 @@ public class PollService {
         response.setEndTime(poll.getEndTime());
         response.setCreatedAt(poll.getCreatedAt());
         response.setStatus(poll.getStatus().name());
+        response.setCategory(poll.getCategory() == null ? null : poll.getCategory().getDisplayName());
+        response.setTotalVotes(totalVotes);
 
         response.setOptions(poll.getOptions().stream().map(opt -> {
             PollDetailResponse.OptionDto dto = new PollDetailResponse.OptionDto();
@@ -170,9 +175,15 @@ public class PollService {
 
     @Transactional(readOnly = true)
     public Page<PollDetailResponse> getPublicPolls(Pageable pageable) {
-        return pollRepository.findByStatusIn(
+        Page<Poll> polls = pollRepository.findByStatusIn(
                         List.of(Poll.PollStatus.LIVE, Poll.PollStatus.UPCOMING, Poll.PollStatus.ENDED),
-                        pageable)
-                .map(this::toPollDetailResponse);
+                        pageable);
+        List<Long> pollIds = polls.getContent().stream().map(Poll::getId).toList();
+        Map<Long, Long> voteCounts = pollIds.isEmpty()
+                ? Map.of()
+                : voteRepository.countByPollIds(pollIds).stream()
+                        .collect(Collectors.toMap(PollVoteCount::getPollId, PollVoteCount::getTotalVotes));
+
+        return polls.map(poll -> toPollDetailResponse(poll, voteCounts.getOrDefault(poll.getId(), 0L)));
     }
 }

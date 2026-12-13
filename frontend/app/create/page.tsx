@@ -7,6 +7,7 @@ import { Footer } from '@/components/layout/Footer';
 import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import { syncAuthenticatedUser } from '@/lib/userSync';
+import { POLL_CATEGORIES } from '@/lib/pollCategories';
 
 interface LocationOption { id: number; name: string; }
 
@@ -16,6 +17,7 @@ export default function CreatePollPage() {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [category, setCategory] = useState('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [options, setOptions] = useState(['', '']);
@@ -123,6 +125,7 @@ export default function CreatePollPage() {
         body: JSON.stringify({
           title,
           description,
+          category,
           startTime: new Date(startTime).toISOString(),
           endTime: new Date(endTime).toISOString(),
           options: options.filter(opt => opt.trim() !== ''),
@@ -171,6 +174,22 @@ export default function CreatePollPage() {
             className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none"
             placeholder="Add context to your poll..."
           />
+        </div>
+
+        <div>
+          <label htmlFor="poll-category" className="block text-sm font-medium text-gray-700 mb-2">Category</label>
+          <select
+            id="poll-category"
+            required
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white"
+          >
+            <option value="">Select a category</option>
+            {POLL_CATEGORIES.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

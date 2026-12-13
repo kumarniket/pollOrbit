@@ -34,6 +34,10 @@ public class Poll {
     @Enumerated(EnumType.STRING)
     private PollStatus status = PollStatus.UPCOMING;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 32)
+    private PollCategory category;
+
     @OneToMany(mappedBy = "poll", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PollOption> options;
 

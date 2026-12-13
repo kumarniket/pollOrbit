@@ -7,9 +7,10 @@ import PollCard from '@/components/PollCard';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { AnimatedBackground } from '@/components/ui/AnimatedBackground';
-import { MagnifyingGlassIcon, FunnelIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
+import { MagnifyingGlassIcon, FunnelIcon, ChevronDownIcon, ArrowsUpDownIcon } from '@heroicons/react/24/outline';
 import { apiFetch } from '@/lib/api';
 import { logger } from '@/lib/logger';
+import { POLL_CATEGORIES } from '@/lib/pollCategories';
 
 interface Poll {
   id: number | string;
@@ -24,7 +25,7 @@ interface Poll {
   createdAt?: string;
 }
 
-const categories = ['All', 'Technology', 'Politics', 'Entertainment', 'Sports', 'Business', 'Science', 'Lifestyle'];
+const categories = ['All', ...POLL_CATEGORIES.map(({ label }) => label)];
 const states = ['All India', 'West Bengal', 'Maharashtra', 'Karnataka', 'Tamil Nadu', 'Delhi', 'Gujarat', 'Kerala'];
 const statuses = ['All', 'LIVE', 'UPCOMING', 'ENDED'];
 
@@ -179,8 +180,9 @@ export default function ExplorePolls() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
-                      <label className="label">Category</label>
+                      <label className="label" htmlFor="filter-category">Category</label>
                       <select
+                        id="filter-category"
                         value={selectedCategory}
                         onChange={(e) => setSelectedCategory(e.target.value)}
                         className="w-full px-4 py-3 text-body-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-no-repeat bg-right pr-10"
@@ -195,8 +197,9 @@ export default function ExplorePolls() {
                       </select>
                     </div>
                     <div>
-                      <label className="label">Location</label>
+                      <label className="label" htmlFor="filter-location">Location</label>
                       <select
+                        id="filter-location"
                         value={selectedState}
                         onChange={(e) => setSelectedState(e.target.value)}
                         className="w-full px-4 py-3 text-body-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-no-repeat bg-right pr-10"
@@ -211,8 +214,9 @@ export default function ExplorePolls() {
                       </select>
                     </div>
                     <div>
-                      <label className="label">Status</label>
+                      <label className="label" htmlFor="filter-status">Status</label>
                       <select
+                        id="filter-status"
                         value={selectedStatus}
                         onChange={(e) => setSelectedStatus(e.target.value)}
                         className="w-full px-4 py-3 text-body-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-no-repeat bg-right pr-10"
@@ -227,8 +231,9 @@ export default function ExplorePolls() {
                       </select>
                     </div>
                     <div>
-                      <label className="label">Sort By</label>
+                      <label className="label" htmlFor="filter-sort">Sort By</label>
                       <select
+                        id="filter-sort"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as 'newest' | 'popular' | 'ending')}
                         className="w-full px-4 py-3 text-body-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-no-repeat bg-right pr-10"
@@ -251,10 +256,19 @@ export default function ExplorePolls() {
                 <p className="text-body-md text-slate-600 dark:text-slate-400">
                   <span className="font-semibold text-slate-900 dark:text-white">{filteredPolls.length}</span> poll{filteredPolls.length !== 1 ? 's' : ''} found
                 </p>
-                <div className="flex items-center gap-2">
-                  <FunnelIcon className="w-5 h-5 text-slate-400" aria-hidden="true" />
-                  <span className="text-body-sm text-slate-500 dark:text-slate-400">Sorted by {sortBy === 'newest' ? 'newest' : sortBy === 'popular' ? 'popularity' : 'ending soon'}</span>
-                  <ChevronDownIcon className="w-4 h-4 text-slate-400" aria-hidden="true" />
+                <div className="relative flex items-center gap-2">
+                  <ArrowsUpDownIcon className="w-5 h-5 text-slate-400" aria-hidden="true" />
+                  <select
+                    aria-label="Sort public polls"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as 'newest' | 'popular' | 'ending')}
+                    className="appearance-none cursor-pointer bg-transparent pr-5 text-body-sm text-slate-500 dark:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                  >
+                    <option value="newest">Sorted by newest</option>
+                    <option value="popular">Sorted by popularity</option>
+                    <option value="ending">Sorted by ending soon</option>
+                  </select>
+                  <ChevronDownIcon className="pointer-events-none absolute right-0 w-4 h-4 text-slate-400" aria-hidden="true" />
                 </div>
               </div>
             </div>

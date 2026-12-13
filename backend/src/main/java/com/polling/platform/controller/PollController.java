@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,7 +30,7 @@ public class PollController {
     @Operation(summary = "Create a poll")
     @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<PollDetailResponse> createPoll(
-            @RequestBody PollCreateRequest request,
+            @Valid @RequestBody PollCreateRequest request,
             @AuthenticationPrincipal Jwt jwt) {
         String auth0Id = jwt.getSubject();
         return ResponseEntity.ok(pollService.createPoll(request, auth0Id));

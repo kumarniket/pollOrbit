@@ -4,11 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.polling.platform.dto.PollCreateRequest;
 import com.polling.platform.dto.PollDetailResponse;
 import com.polling.platform.entity.Poll;
+import com.polling.platform.entity.PollCategory;
 import com.polling.platform.entity.PollOption;
 import com.polling.platform.entity.User;
 import com.polling.platform.repository.CountryRepository;
 import com.polling.platform.repository.DistrictRepository;
 import com.polling.platform.repository.PollRepository;
+import com.polling.platform.repository.PollVoteCount;
 import com.polling.platform.repository.StateRepository;
 import com.polling.platform.repository.UserRepository;
 import com.polling.platform.repository.VoteRepository;
@@ -59,6 +61,7 @@ class PollServiceTest {
         PollCreateRequest request = new PollCreateRequest();
         request.setTitle("Example poll");
         request.setDescription("Example description");
+        request.setCategory(PollCategory.TECHNOLOGY);
         request.setStartTime(Instant.parse("2026-01-01T00:00:00Z"));
         request.setEndTime(Instant.parse("2026-01-02T00:00:00Z"));
         request.setOptions(List.of("Yes", "No"));
@@ -68,6 +71,8 @@ class PollServiceTest {
 
         assertEquals(7L, response.getId());
         assertEquals("Example poll", response.getTitle());
+        assertEquals("Technology", response.getCategory());
+        assertEquals(0L, response.getTotalVotes());
         assertEquals(List.of("Yes", "No"),
                 response.getOptions().stream().map(PollDetailResponse.OptionDto::getOptionText).toList());
         assertFalse(json.contains("auth0|private"));
@@ -84,6 +89,7 @@ class PollServiceTest {
         poll.setEndTime(Instant.parse("2026-01-02T00:00:00Z"));
         poll.setCreatedAt(Instant.parse("2025-12-31T00:00:00Z"));
         poll.setStatus(Poll.PollStatus.LIVE);
+        poll.setCategory(PollCategory.BUSINESS);
 
         PollOption option = new PollOption();
         option.setId(3L);
@@ -96,6 +102,11 @@ class PollServiceTest {
         poll.setCreator(creator);
 
         PollRepository pollRepository = mock(PollRepository.class);
+        VoteRepository voteRepository = mock(VoteRepository.class);
+        PollVoteCount pollVoteCount = mock(PollVoteCount.class);
+        when(pollVoteCount.getPollId()).thenReturn(7L);
+        when(pollVoteCount.getTotalVotes()).thenReturn(5L);
+        when(voteRepository.countByPollIds(List.of(7L, 8L))).thenReturn(List.of(pollVoteCount));
         Poll upcomingPoll = new Poll();
         upcomingPoll.setId(8L);
         upcomingPoll.setTitle("Upcoming poll");
@@ -115,7 +126,7 @@ class PollServiceTest {
                 mock(CountryRepository.class),
                 mock(StateRepository.class),
                 mock(DistrictRepository.class),
-                mock(VoteRepository.class));
+                voteRepository);
 
         var publicPolls = service.getPublicPolls(Pageable.unpaged());
         String response = new ObjectMapper().findAndRegisterModules().writeValueAsString(
@@ -123,6 +134,9 @@ class PollServiceTest {
 
         assertEquals(2, publicPolls.getTotalElements());
         assertTrue(response.contains("Example poll"));
+        assertTrue(response.contains("\"category\":\"Business\""));
+        assertTrue(response.contains("\"totalVotes\":5"));
+        assertEquals(5L, publicPolls.getContent().get(0).getTotalVotes());
         assertTrue(response.contains("Yes"));
         assertEquals(Instant.parse("2025-12-31T00:00:00Z"),
                 publicPolls.getContent().get(0).getCreatedAt());
@@ -132,5 +146,6 @@ class PollServiceTest {
         verify(pollRepository).findByStatusIn(
                 List.of(Poll.PollStatus.LIVE, Poll.PollStatus.UPCOMING, Poll.PollStatus.ENDED),
                 Pageable.unpaged());
+        verify(voteRepository).countByPollIds(List.of(7L, 8L));
     }
 }
