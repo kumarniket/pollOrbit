@@ -32,7 +32,7 @@ interface PollDetail {
   totalVotes?: number;
   state?: { name: string } | string;
   category?: string;
-  creator?: { name: string; avatar?: string; id: string };
+  creator?: { name: string; email?: string; avatar?: string; id?: string };
   createdAt?: string;
   allowMultipleVotes?: boolean;
 }
@@ -317,7 +317,20 @@ export default function PollDetailPage() {
                   </div>
                   <div>
                     <p className="text-caption text-slate-500 dark:text-slate-400">Created by</p>
-                    <p className="font-display font-medium text-body-md text-slate-900 dark:text-white truncate">{poll.creator?.name || 'Anonymous'}</p>
+                    <p className="font-display font-medium text-body-md text-slate-900 dark:text-white truncate">
+                      {poll.creator?.email ? (
+                        <a
+                          href={`mailto:${poll.creator.email}`}
+                          title={`Email ${poll.creator.email}`}
+                          aria-label={`${poll.creator.name}, contact email ${poll.creator.email}`}
+                          className="underline decoration-dotted underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+                        >
+                          {poll.creator.name}
+                        </a>
+                      ) : (
+                        poll.creator?.name || 'Anonymous'
+                      )}
+                    </p>
                   </div>
                 </div>
               </div>

@@ -26,6 +26,7 @@ export async function syncAuthenticatedUser(
   if (pendingSync) return pendingSync;
 
   const username = profile.name?.trim() || profile.nickname?.trim() || email.split('@')[0];
+  const fullName = profile.name?.trim() || username;
   const syncRequest = (async () => {
     const response = await apiFetch('/api/users/me', {
       method: 'PUT',
@@ -33,7 +34,7 @@ export async function syncAuthenticatedUser(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${accessToken}`,
       },
-      body: JSON.stringify({ email, username }),
+      body: JSON.stringify({ email, username, fullName }),
     });
 
     if (!response.ok) {

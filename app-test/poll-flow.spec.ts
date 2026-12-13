@@ -16,6 +16,10 @@ const createdPoll = {
   ],
   state: { id: 4, name: 'Bihar' },
 };
+const detailedPoll = {
+  ...createdPoll,
+  creator: { name: 'Niket Kumar', email: 'niket@example.com' },
+};
 
 test('Explore displays an API poll and opens that same poll detail', async ({ page }) => {
   await page.route('**/api/polls/public**', route => route.fulfill({
@@ -30,7 +34,7 @@ test('Explore displays an API poll and opens that same poll detail', async ({ pa
   }));
   await page.route('**/api/polls/42', route => route.fulfill({
     contentType: 'application/json',
-    body: JSON.stringify(createdPoll),
+    body: JSON.stringify(detailedPoll),
   }));
   await page.route('**/api/analytics/poll/42', route => route.fulfill({
     contentType: 'application/json',
@@ -53,6 +57,9 @@ test('Explore displays an API poll and opens that same poll detail', async ({ pa
   await expect(page).toHaveURL(/\/poll\/?\?id=42$/);
   await expect(page.getByRole('heading', { name: createdPoll.title, exact: true })).toBeVisible();
   await expect(page.getByText('Bihar', { exact: true })).toBeVisible();
+  const creatorLink = page.getByRole('link', { name: 'Niket Kumar, contact email niket@example.com' });
+  await expect(creatorLink).toHaveAttribute('href', 'mailto:niket@example.com');
+  await expect(creatorLink).toHaveAttribute('title', 'Email niket@example.com');
 });
 
 test('Explore category and quick-sort controls filter and sort polls', async ({ page }) => {

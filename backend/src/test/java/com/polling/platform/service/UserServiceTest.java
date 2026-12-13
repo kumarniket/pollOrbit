@@ -28,7 +28,7 @@ class UserServiceTest {
         UserService userService = new UserService(userRepository);
         userService.syncCurrentUser(
                 "auth0|new-user",
-                new CurrentUserProfileRequest(" Niket@Example.com ", "Niket Kumar")
+                new CurrentUserProfileRequest(" Niket@Example.com ", "Niket Kumar", "Niket Kumar")
         );
 
         ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
@@ -36,6 +36,7 @@ class UserServiceTest {
         assertEquals("auth0|new-user", savedUser.getValue().getAuth0Id());
         assertEquals("niket@example.com", savedUser.getValue().getEmail());
         assertEquals("Niket Kumar", savedUser.getValue().getUsername());
+        assertEquals("Niket Kumar", savedUser.getValue().getFullName());
     }
 
     @Test
@@ -50,7 +51,7 @@ class UserServiceTest {
         UserService userService = new UserService(userRepository);
         assertThrows(ResponseStatusException.class, () -> userService.syncCurrentUser(
                 "auth0|new-user",
-                new CurrentUserProfileRequest("niket@example.com", "Niket Kumar")
+                new CurrentUserProfileRequest("niket@example.com", "Niket Kumar", "Niket Kumar")
         ));
 
         verify(userRepository, never()).save(any(User.class));

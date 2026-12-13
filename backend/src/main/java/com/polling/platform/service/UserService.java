@@ -20,6 +20,9 @@ public class UserService {
     public void syncCurrentUser(String auth0Id, CurrentUserProfileRequest profile) {
         String email = profile.email().trim().toLowerCase(Locale.ROOT);
         String username = profile.username().trim();
+        String fullName = profile.fullName() == null || profile.fullName().isBlank()
+                ? username
+                : profile.fullName().trim();
         User user = userRepository.findByAuth0Id(auth0Id).orElse(null);
 
         userRepository.findByEmail(email)
@@ -37,6 +40,7 @@ public class UserService {
         }
         user.setEmail(email);
         user.setUsername(username);
+        user.setFullName(fullName);
         userRepository.save(user);
     }
 }

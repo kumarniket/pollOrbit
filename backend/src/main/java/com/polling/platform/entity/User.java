@@ -24,6 +24,9 @@ public class User {
     @Column(nullable = false)
     private String username;
 
+    @Column(name = "full_name", nullable = false, length = 255)
+    private String fullName;
+
     @Enumerated(EnumType.STRING)
     private Role role = Role.USER;
 

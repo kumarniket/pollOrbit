@@ -1,5 +1,6 @@
 package com.polling.platform.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import java.time.Instant;
 import java.util.List;
@@ -15,6 +16,8 @@ public class PollDetailResponse {
     private String status;
     private String category;
     private Long totalVotes;
+    @Schema(description = "Poll creator; the email is populated only for individual poll details.", nullable = true)
+    private CreatorDto creator;
     private List<OptionDto> options;
     private LocationDto country;
     private LocationDto state;
@@ -30,5 +33,14 @@ public class PollDetailResponse {
     public static class LocationDto {
         private Long id;
         private String name;
+    }
+
+    @Data
+    public static class CreatorDto {
+        @Schema(description = "The creator's full name.")
+        private String name;
+
+        @Schema(description = "Contact email for the creator.", format = "email", nullable = true)
+        private String email;
     }
 }

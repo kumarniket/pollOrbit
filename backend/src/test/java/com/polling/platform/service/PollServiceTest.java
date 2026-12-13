@@ -24,6 +24,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -38,6 +39,7 @@ class PollServiceTest {
         creator.setAuth0Id("auth0|private");
         creator.setEmail("private@example.com");
         creator.setUsername("Private User");
+        creator.setFullName("Private User");
 
         UserRepository userRepository = mock(UserRepository.class);
         when(userRepository.findByAuth0Id(creator.getAuth0Id())).thenReturn(Optional.of(creator));
@@ -73,6 +75,8 @@ class PollServiceTest {
         assertEquals("Example poll", response.getTitle());
         assertEquals("Technology", response.getCategory());
         assertEquals(0L, response.getTotalVotes());
+        assertEquals("Private User", response.getCreator().getName());
+        assertNull(response.getCreator().getEmail());
         assertEquals(List.of("Yes", "No"),
                 response.getOptions().stream().map(PollDetailResponse.OptionDto::getOptionText).toList());
         assertFalse(json.contains("auth0|private"));
@@ -99,6 +103,8 @@ class PollServiceTest {
         User creator = new User();
         creator.setAuth0Id("auth0|private");
         creator.setEmail("private@example.com");
+        creator.setUsername("Private User");
+        creator.setFullName("Private User");
         poll.setCreator(creator);
 
         PollRepository pollRepository = mock(PollRepository.class);
@@ -137,6 +143,8 @@ class PollServiceTest {
         assertTrue(response.contains("\"category\":\"Business\""));
         assertTrue(response.contains("\"totalVotes\":5"));
         assertEquals(5L, publicPolls.getContent().get(0).getTotalVotes());
+        assertEquals("Private User", publicPolls.getContent().get(0).getCreator().getName());
+        assertNull(publicPolls.getContent().get(0).getCreator().getEmail());
         assertTrue(response.contains("Yes"));
         assertEquals(Instant.parse("2025-12-31T00:00:00Z"),
                 publicPolls.getContent().get(0).getCreatedAt());
@@ -147,5 +155,40 @@ class PollServiceTest {
                 List.of(Poll.PollStatus.LIVE, Poll.PollStatus.UPCOMING, Poll.PollStatus.ENDED),
                 Pageable.unpaged());
         verify(voteRepository).countByPollIds(List.of(7L, 8L));
+    }
+
+    @Test
+    void pollDetailsIncludeCreatorContactEmail() {
+        User creator = new User();
+        creator.setEmail("creator@example.com");
+        creator.setUsername("Creator");
+        creator.setFullName("Poll Creator");
+
+        Poll poll = new Poll();
+        poll.setId(12L);
+        poll.setTitle("Example poll");
+        poll.setStartTime(Instant.parse("2026-01-01T00:00:00Z"));
+        poll.setEndTime(Instant.parse("2026-01-02T00:00:00Z"));
+        poll.setStatus(Poll.PollStatus.LIVE);
+        poll.setCreator(creator);
+        poll.setOptions(List.of());
+
+        PollRepository pollRepository = mock(PollRepository.class);
+        when(pollRepository.findById(12L)).thenReturn(Optional.of(poll));
+        VoteRepository voteRepository = mock(VoteRepository.class);
+        when(voteRepository.countByPollId(12L)).thenReturn(3L);
+
+        PollService service = new PollService(
+                pollRepository,
+                mock(UserRepository.class),
+                mock(CountryRepository.class),
+                mock(StateRepository.class),
+                mock(DistrictRepository.class),
+                voteRepository);
+
+        PollDetailResponse response = service.getPollDetails(12L);
+
+        assertEquals("Poll Creator", response.getCreator().getName());
+        assertEquals("creator@example.com", response.getCreator().getEmail());
     }
 }

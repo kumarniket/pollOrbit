@@ -73,7 +73,7 @@ public class PollService {
         }).collect(Collectors.toList());
 
         poll.setOptions(options);
-        return toPollDetailResponse(pollRepository.save(poll), 0);
+        return toPollDetailResponse(pollRepository.save(poll), 0, false);
     }
 
     @Transactional(readOnly = true)
@@ -81,10 +81,10 @@ public class PollService {
         Poll poll = pollRepository.findById(pollId)
                 .orElseThrow(() -> new RuntimeException("Poll not found"));
 
-        return toPollDetailResponse(poll, voteRepository.countByPollId(pollId));
+        return toPollDetailResponse(poll, voteRepository.countByPollId(pollId), true);
     }
 
-    private PollDetailResponse toPollDetailResponse(Poll poll, long totalVotes) {
+    private PollDetailResponse toPollDetailResponse(Poll poll, long totalVotes, boolean includeCreatorEmail) {
         PollDetailResponse response = new PollDetailResponse();
         response.setId(poll.getId());
         response.setTitle(poll.getTitle());
@@ -95,6 +95,16 @@ public class PollService {
         response.setStatus(poll.getStatus().name());
         response.setCategory(poll.getCategory() == null ? null : poll.getCategory().getDisplayName());
         response.setTotalVotes(totalVotes);
+
+        if (poll.getCreator() != null) {
+            PollDetailResponse.CreatorDto creator = new PollDetailResponse.CreatorDto();
+            String fullName = poll.getCreator().getFullName();
+            creator.setName(fullName == null || fullName.isBlank() ? poll.getCreator().getUsername() : fullName);
+            if (includeCreatorEmail) {
+                creator.setEmail(poll.getCreator().getEmail());
+            }
+            response.setCreator(creator);
+        }
 
         response.setOptions(poll.getOptions().stream().map(opt -> {
             PollDetailResponse.OptionDto dto = new PollDetailResponse.OptionDto();
@@ -184,6 +194,6 @@ public class PollService {
                 : voteRepository.countByPollIds(pollIds).stream()
                         .collect(Collectors.toMap(PollVoteCount::getPollId, PollVoteCount::getTotalVotes));
 
-        return polls.map(poll -> toPollDetailResponse(poll, voteCounts.getOrDefault(poll.getId(), 0L)));
+        return polls.map(poll -> toPollDetailResponse(poll, voteCounts.getOrDefault(poll.getId(), 0L), false));
     }
 }
