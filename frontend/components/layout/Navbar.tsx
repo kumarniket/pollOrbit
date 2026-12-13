@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AuthButtons from '@/components/AuthButtons';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 import { MoonIcon, SunIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
 
 const navLinks = [
@@ -37,11 +38,8 @@ export function Navbar() {
     >
       <div className="page-container">
         <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="PollOrbit home">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-sm font-bold text-white">
-              P
-            </span>
-            <span className="font-display text-lg font-bold text-slate-900 dark:text-white">PollOrbit</span>
+          <Link href="/" className="flex items-center" aria-label="PollOrbit home">
+            <BrandLogo animated className="h-auto w-[130px] shrink-0 overflow-hidden" />
           </Link>
 
           <div className="hidden items-center gap-7 lg:flex">

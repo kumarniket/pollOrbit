@@ -13,8 +13,6 @@ interface LocationOption { id: number; name: string; }
 export default function CreatePollPage() {
   const { getAccessTokenSilently, isAuthenticated, loginWithRedirect, user } = useAuth0();
   const router = useRouter();
-  const mainRef = useRef<HTMLElement>(null);
-  const [showPublishBar, setShowPublishBar] = useState(true);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -36,18 +34,6 @@ export default function CreatePollPage() {
 
   useEffect(() => {
     fetchCountries();
-  }, []);
-
-  useEffect(() => {
-    const main = mainRef.current;
-    if (!main) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      setShowPublishBar(entry.isIntersecting);
-    });
-    observer.observe(main);
-
-    return () => observer.disconnect();
   }, []);
 
   const fetchCountries = async () => {
@@ -162,9 +148,9 @@ export default function CreatePollPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <Navbar />
-      <main ref={mainRef} className="max-w-2xl mx-auto p-8 bg-white shadow-sm rounded-2xl mt-24 mb-12">
+      <main className="max-w-2xl mx-auto p-8 bg-white shadow-sm rounded-2xl mt-24 mb-12">
         <h2 className="text-3xl font-bold mb-6 text-primary">Create a New Poll</h2>
-        <form id="create-poll-form" onSubmit={handleSubmit} className="space-y-6 pb-24">
+        <form onSubmit={handleSubmit} className="space-y-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">Poll Title / Question</label>
           <input
@@ -315,21 +301,14 @@ export default function CreatePollPage() {
           </button>
         </div>
 
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-lg bg-primary-600 py-3 font-semibold text-white transition hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? 'Creating...' : 'Publish Poll'}
+        </button>
         </form>
-        {showPublishBar && (
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
-            <div className="mx-auto max-w-2xl">
-              <button
-                type="submit"
-                form="create-poll-form"
-                disabled={loading}
-                className="w-full rounded-lg bg-primary-600 py-3 font-semibold text-white transition hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {loading ? 'Creating...' : 'Publish Poll'}
-              </button>
-            </div>
-          </div>
-        )}
       </main>
       <Footer />
     </div>

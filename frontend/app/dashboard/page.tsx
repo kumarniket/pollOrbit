@@ -73,11 +73,13 @@ export default function UserDashboard() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
         <Navbar />
-        <main className="max-w-3xl mx-auto p-8 bg-white shadow-sm rounded-2xl mt-24 mb-12 text-center">
-          <h2 className="text-2xl font-bold mb-4">Please Log In</h2>
-          <p className="text-gray-600">Sign in to view your polls and voting history.</p>
+        <main className="flex flex-1 justify-center px-8 pb-12 pt-24">
+          <section className="h-fit w-full max-w-3xl rounded-2xl bg-white p-8 text-center shadow-sm">
+            <h2 className="mb-4 text-2xl font-bold">Please Log In</h2>
+            <p className="text-gray-600">Sign in to view your polls and voting history.</p>
+          </section>
         </main>
         <Footer />
       </div>
@@ -94,9 +96,9 @@ export default function UserDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
       <Navbar />
-      <main className="max-w-4xl mx-auto p-8 pt-28">
+      <main className="mx-auto w-full max-w-4xl flex-1 p-8 pt-28">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold text-primary">My Dashboard</h1>

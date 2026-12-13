@@ -4,7 +4,9 @@
       "C:\\Program Files\\nodejs\\node.exe",
       "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\node_modules\\@playwright\\test\\cli.js",
       "test",
-      "api.spec.ts"
+      "security-audit.spec.ts",
+      "--grep",
+      "Local"
     ],
     "configFile": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\playwright.config.ts",
     "rootDir": "C:/Users/niket/Git/pollOrbit/app-test",
@@ -18,7 +20,7 @@
     "grepInvert": null,
     "maxFailures": 0,
     "metadata": {
-      "actualWorkers": 8
+      "actualWorkers": 6
     },
     "preserveOutput": "always",
     "projects": [
@@ -27,7 +29,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 8
+          "actualWorkers": 6
         },
         "id": "chromium",
         "name": "chromium",
@@ -47,7 +49,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 8
+          "actualWorkers": 6
         },
         "name": "chromium",
         "testDir": "C:\\Users\\niket\\Git\\pollOrbit\\app-test",
@@ -115,27 +117,27 @@
   },
   "suites": [
     {
-      "title": "api.spec.ts",
-      "file": "api.spec.ts",
+      "title": "security-audit.spec.ts",
+      "file": "security-audit.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [],
       "suites": [
         {
-          "title": "PollOrbit API audit",
-          "file": "api.spec.ts",
-          "line": 29,
+          "title": "PollOrbit Comprehensive Security Audit",
+          "file": "security-audit.spec.ts",
+          "line": 9,
           "column": 6,
           "specs": [],
           "suites": [
             {
               "title": "Environment: Local (http://localhost:8080)",
-              "file": "api.spec.ts",
-              "line": 31,
+              "file": "security-audit.spec.ts",
+              "line": 11,
               "column": 10,
               "specs": [
                 {
-                  "title": "Health endpoint reports UP",
+                  "title": "SQL Injection: search/filter endpoints should reject malicious patterns",
                   "ok": true,
                   "tags": [],
                   "tests": [
@@ -150,12 +152,12 @@
                           "workerIndex": 0,
                           "parallelIndex": 0,
                           "status": "passed",
-                          "duration": 65,
+                          "duration": 145,
                           "errors": [],
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-12T05:34:21.770Z",
+                          "startTime": "2026-12-13T03:58:23.588Z",
                           "annotations": [],
                           "attachments": []
                         }
@@ -163,13 +165,13 @@
                       "status": "expected"
                     }
                   ],
-                  "id": "1ea1b1599cbc08f16936-5fa3527a638a686592c9",
-                  "file": "api.spec.ts",
-                  "line": 32,
+                  "id": "23b3bf561920a839d2d5-f829185eaaa57cd84423",
+                  "file": "security-audit.spec.ts",
+                  "line": 14,
                   "column": 7
                 },
                 {
-                  "title": "Swagger UI and OpenAPI spec expose every HTTP operation",
+                  "title": "Rate Limiting: should trigger after multiple rapid requests",
                   "ok": true,
                   "tags": [],
                   "tests": [
@@ -184,12 +186,16 @@
                           "workerIndex": 1,
                           "parallelIndex": 1,
                           "status": "passed",
-                          "duration": 69,
+                          "duration": 239,
                           "errors": [],
-                          "stdout": [],
+                          "stdout": [
+                            {
+                              "text": "Rate limiting triggered: false\n"
+                            }
+                          ],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-12T05:34:21.752Z",
+                          "startTime": "2026-12-13T03:58:23.607Z",
                           "annotations": [],
                           "attachments": []
                         }
@@ -197,13 +203,13 @@
                       "status": "expected"
                     }
                   ],
-                  "id": "1ea1b1599cbc08f16936-05fa7c57ed4b1bfb7ca3",
-                  "file": "api.spec.ts",
-                  "line": 38,
+                  "id": "23b3bf561920a839d2d5-52e70efb63eae25acfd7",
+                  "file": "security-audit.spec.ts",
+                  "line": 33,
                   "column": 7
                 },
                 {
-                  "title": "Public polls endpoint returns a paginated JSON response",
+                  "title": "CORS: should have restricted Access-Control-Allow-Origin",
                   "ok": true,
                   "tags": [],
                   "tests": [
@@ -218,12 +224,12 @@
                           "workerIndex": 2,
                           "parallelIndex": 2,
                           "status": "passed",
-                          "duration": 75,
+                          "duration": 64,
                           "errors": [],
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-12T05:34:21.804Z",
+                          "startTime": "2026-12-13T03:58:23.606Z",
                           "annotations": [],
                           "attachments": []
                         }
@@ -231,13 +237,13 @@
                       "status": "expected"
                     }
                   ],
-                  "id": "1ea1b1599cbc08f16936-413d8d260a04b82d4e98",
-                  "file": "api.spec.ts",
-                  "line": 59,
+                  "id": "23b3bf561920a839d2d5-d02fb1c0a7cea3058a4b",
+                  "file": "security-audit.spec.ts",
+                  "line": 48,
                   "column": 7
                 },
                 {
-                  "title": "Location APIs return the complete India district catalog",
+                  "title": "IDOR: accessing private poll data without authentication",
                   "ok": true,
                   "tags": [],
                   "tests": [
@@ -252,12 +258,12 @@
                           "workerIndex": 3,
                           "parallelIndex": 3,
                           "status": "passed",
-                          "duration": 226,
+                          "duration": 152,
                           "errors": [],
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-12T05:34:21.798Z",
+                          "startTime": "2026-12-13T03:58:23.608Z",
                           "annotations": [],
                           "attachments": []
                         }
@@ -265,13 +271,13 @@
                       "status": "expected"
                     }
                   ],
-                  "id": "1ea1b1599cbc08f16936-9c1066c604bebab2dba8",
-                  "file": "api.spec.ts",
-                  "line": 67,
+                  "id": "23b3bf561920a839d2d5-6edf32d55ada6853f821",
+                  "file": "security-audit.spec.ts",
+                  "line": 64,
                   "column": 7
                 },
                 {
-                  "title": "Protected write and account endpoints reject anonymous requests",
+                  "title": "Auth Bypass: token manipulation attempt",
                   "ok": true,
                   "tags": [],
                   "tests": [
@@ -286,12 +292,12 @@
                           "workerIndex": 4,
                           "parallelIndex": 4,
                           "status": "passed",
-                          "duration": 71,
+                          "duration": 310,
                           "errors": [],
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-12T05:34:21.786Z",
+                          "startTime": "2026-12-13T03:58:23.630Z",
                           "annotations": [],
                           "attachments": []
                         }
@@ -299,22 +305,14 @@
                       "status": "expected"
                     }
                   ],
-                  "id": "1ea1b1599cbc08f16936-433e1626dd07707ceabd",
-                  "file": "api.spec.ts",
-                  "line": 103,
+                  "id": "23b3bf561920a839d2d5-b67a18b2ac3269bb8354",
+                  "file": "security-audit.spec.ts",
+                  "line": 77,
                   "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Environment: Live (https://pollorbit.onrender.com)",
-              "file": "api.spec.ts",
-              "line": 31,
-              "column": 10,
-              "specs": [
+                },
                 {
-                  "title": "Health endpoint reports UP",
-                  "ok": true,
+                  "title": "Security Headers: ensure basic protection headers",
+                  "ok": false,
                   "tags": [],
                   "tests": [
                     {
@@ -327,219 +325,53 @@
                         {
                           "workerIndex": 5,
                           "parallelIndex": 5,
-                          "status": "passed",
-                          "duration": 5607,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-12-12T05:34:21.830Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "1ea1b1599cbc08f16936-ad84727ceaa1c9050c3e",
-                  "file": "api.spec.ts",
-                  "line": 32,
-                  "column": 7
-                },
-                {
-                  "title": "Swagger UI and OpenAPI spec expose every HTTP operation",
-                  "ok": false,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 30000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 6,
-                          "parallelIndex": 6,
                           "status": "failed",
-                          "duration": 2778,
+                          "duration": 90,
                           "error": {
-                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m",
-                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n    at C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts:43:37",
+                            "message": "Error: x-xss-protection check\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"1; mode=block\"\u001b[39m\nReceived: \u001b[31m\"0\"\u001b[39m",
+                            "stack": "Error: x-xss-protection check\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"1; mode=block\"\u001b[39m\nReceived: \u001b[31m\"0\"\u001b[39m\n    at C:\\Users\\niket\\Git\\pollOrbit\\app-test\\security-audit.spec.ts:103:56",
                             "location": {
-                              "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
-                              "column": 37,
-                              "line": 43
+                              "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\security-audit.spec.ts",
+                              "column": 56,
+                              "line": 103
                             },
-                            "snippet": " \u001b[90m 41 |\u001b[39m           request\u001b[33m.\u001b[39mget(\u001b[32m`${env.apiUrl}/v3/api-docs`\u001b[39m)\n \u001b[90m 42 |\u001b[39m         ])\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 43 |\u001b[39m         expect(uiResponse\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m200\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 44 |\u001b[39m         expect(specResponse\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m200\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 45 |\u001b[39m\n \u001b[90m 46 |\u001b[39m         \u001b[36mconst\u001b[39m spec \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m specResponse\u001b[33m.\u001b[39mjson()\u001b[33m;\u001b[39m"
+                            "snippet": " \u001b[90m 101 |\u001b[39m             expect(headers[header]\u001b[33m,\u001b[39m \u001b[32m`${header} should be present`\u001b[39m)\u001b[33m.\u001b[39mtoBeTruthy()\u001b[33m;\u001b[39m\n \u001b[90m 102 |\u001b[39m           } \u001b[36melse\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 103 |\u001b[39m             expect(headers[header]\u001b[33m,\u001b[39m \u001b[32m`${header} check`\u001b[39m)\u001b[33m.\u001b[39mtoBe(expected)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 104 |\u001b[39m           }\n \u001b[90m 105 |\u001b[39m         }\n \u001b[90m 106 |\u001b[39m       })\u001b[33m;\u001b[39m"
                           },
                           "errors": [
                             {
                               "location": {
-                                "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
-                                "column": 37,
-                                "line": 43
+                                "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\security-audit.spec.ts",
+                                "column": 56,
+                                "line": 103
                               },
-                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n\n  41 |           request.get(`${env.apiUrl}/v3/api-docs`)\n  42 |         ]);\n> 43 |         expect(uiResponse.status()).toBe(200);\n     |                                     ^\n  44 |         expect(specResponse.status()).toBe(200);\n  45 |\n  46 |         const spec = await specResponse.json();\n    at C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts:43:37"
+                              "message": "Error: x-xss-protection check\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"1; mode=block\"\u001b[39m\nReceived: \u001b[31m\"0\"\u001b[39m\n\n  101 |             expect(headers[header], `${header} should be present`).toBeTruthy();\n  102 |           } else {\n> 103 |             expect(headers[header], `${header} check`).toBe(expected);\n      |                                                        ^\n  104 |           }\n  105 |         }\n  106 |       });\n    at C:\\Users\\niket\\Git\\pollOrbit\\app-test\\security-audit.spec.ts:103:56"
                             }
                           ],
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-12T05:34:21.847Z",
+                          "startTime": "2026-12-13T03:58:23.587Z",
                           "annotations": [],
                           "attachments": [
                             {
                               "name": "error-context",
                               "contentType": "text/markdown",
-                              "path": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\test-results\\api-PollOrbit-API-audit-En-bf876-expose-every-HTTP-operation-chromium\\error-context.md"
+                              "path": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\test-results\\security-audit-PollOrbit-C-573cc-re-basic-protection-headers-chromium\\error-context.md"
                             }
                           ],
                           "errorLocation": {
-                            "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
-                            "column": 37,
-                            "line": 43
+                            "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\security-audit.spec.ts",
+                            "column": 56,
+                            "line": 103
                           }
                         }
                       ],
                       "status": "unexpected"
                     }
                   ],
-                  "id": "1ea1b1599cbc08f16936-1dfd0e9804fce0651355",
-                  "file": "api.spec.ts",
-                  "line": 38,
-                  "column": 7
-                },
-                {
-                  "title": "Public polls endpoint returns a paginated JSON response",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 30000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 7,
-                          "parallelIndex": 7,
-                          "status": "passed",
-                          "duration": 4120,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-12-12T05:34:21.809Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "1ea1b1599cbc08f16936-cf14de346e8ffdb07145",
-                  "file": "api.spec.ts",
-                  "line": 59,
-                  "column": 7
-                },
-                {
-                  "title": "Location APIs return the complete India district catalog",
-                  "ok": false,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 30000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "failed",
-                          "duration": 1097,
-                          "error": {
-                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m36\u001b[39m\nReceived length: \u001b[31m28\u001b[39m\nReceived array:  \u001b[31m[{\"id\": 1, \"name\": \"Andhra Pradesh\"}, {\"id\": 2, \"name\": \"Arunachal Pradesh\"}, {\"id\": 3, \"name\": \"Assam\"}, {\"id\": 4, \"name\": \"Bihar\"}, {\"id\": 5, \"name\": \"Chhattisgarh\"}, {\"id\": 6, \"name\": \"Goa\"}, {\"id\": 7, \"name\": \"Gujarat\"}, {\"id\": 8, \"name\": \"Haryana\"}, {\"id\": 9, \"name\": \"Himachal Pradesh\"}, {\"id\": 10, \"name\": \"Jharkhand\"}, …]\u001b[39m",
-                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m36\u001b[39m\nReceived length: \u001b[31m28\u001b[39m\nReceived array:  \u001b[31m[{\"id\": 1, \"name\": \"Andhra Pradesh\"}, {\"id\": 2, \"name\": \"Arunachal Pradesh\"}, {\"id\": 3, \"name\": \"Assam\"}, {\"id\": 4, \"name\": \"Bihar\"}, {\"id\": 5, \"name\": \"Chhattisgarh\"}, {\"id\": 6, \"name\": \"Goa\"}, {\"id\": 7, \"name\": \"Gujarat\"}, {\"id\": 8, \"name\": \"Haryana\"}, {\"id\": 9, \"name\": \"Himachal Pradesh\"}, {\"id\": 10, \"name\": \"Jharkhand\"}, …]\u001b[39m\n    at C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts:81:24",
-                            "location": {
-                              "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
-                              "column": 24,
-                              "line": 81
-                            },
-                            "snippet": " \u001b[90m 79 |\u001b[39m         expect(statesResponse\u001b[33m.\u001b[39mstatus())\u001b[33m.\u001b[39mtoBe(\u001b[35m200\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 80 |\u001b[39m         \u001b[36mconst\u001b[39m states \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m statesResponse\u001b[33m.\u001b[39mjson()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 81 |\u001b[39m         expect(states)\u001b[33m.\u001b[39mtoHaveLength(\u001b[35m36\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 82 |\u001b[39m\n \u001b[90m 83 |\u001b[39m         \u001b[36mlet\u001b[39m districtCount \u001b[33m=\u001b[39m \u001b[35m0\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 84 |\u001b[39m         \u001b[36mfor\u001b[39m (\u001b[36mlet\u001b[39m index \u001b[33m=\u001b[39m \u001b[35m0\u001b[39m\u001b[33m;\u001b[39m index \u001b[33m<\u001b[39m states\u001b[33m.\u001b[39mlength\u001b[33m;\u001b[39m index \u001b[33m+=\u001b[39m \u001b[35m4\u001b[39m) {"
-                          },
-                          "errors": [
-                            {
-                              "location": {
-                                "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
-                                "column": 24,
-                                "line": 81
-                              },
-                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoHaveLength\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected length: \u001b[32m36\u001b[39m\nReceived length: \u001b[31m28\u001b[39m\nReceived array:  \u001b[31m[{\"id\": 1, \"name\": \"Andhra Pradesh\"}, {\"id\": 2, \"name\": \"Arunachal Pradesh\"}, {\"id\": 3, \"name\": \"Assam\"}, {\"id\": 4, \"name\": \"Bihar\"}, {\"id\": 5, \"name\": \"Chhattisgarh\"}, {\"id\": 6, \"name\": \"Goa\"}, {\"id\": 7, \"name\": \"Gujarat\"}, {\"id\": 8, \"name\": \"Haryana\"}, {\"id\": 9, \"name\": \"Himachal Pradesh\"}, {\"id\": 10, \"name\": \"Jharkhand\"}, …]\u001b[39m\n\n  79 |         expect(statesResponse.status()).toBe(200);\n  80 |         const states = await statesResponse.json();\n> 81 |         expect(states).toHaveLength(36);\n     |                        ^\n  82 |\n  83 |         let districtCount = 0;\n  84 |         for (let index = 0; index < states.length; index += 4) {\n    at C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts:81:24"
-                            }
-                          ],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-12-12T05:34:21.860Z",
-                          "annotations": [],
-                          "attachments": [
-                            {
-                              "name": "error-context",
-                              "contentType": "text/markdown",
-                              "path": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\test-results\\api-PollOrbit-API-audit-En-d8a73-lete-India-district-catalog-chromium\\error-context.md"
-                            }
-                          ],
-                          "errorLocation": {
-                            "file": "C:\\Users\\niket\\Git\\pollOrbit\\app-test\\api.spec.ts",
-                            "column": 24,
-                            "line": 81
-                          }
-                        }
-                      ],
-                      "status": "unexpected"
-                    }
-                  ],
-                  "id": "1ea1b1599cbc08f16936-87732e730747231a21e2",
-                  "file": "api.spec.ts",
-                  "line": 67,
-                  "column": 7
-                },
-                {
-                  "title": "Protected write and account endpoints reject anonymous requests",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 30000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 0,
-                          "parallelIndex": 0,
-                          "status": "passed",
-                          "duration": 2731,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-12-12T05:34:21.872Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "1ea1b1599cbc08f16936-a744cde1334b46fe709d",
-                  "file": "api.spec.ts",
-                  "line": 103,
+                  "id": "23b3bf561920a839d2d5-ec55c4ebc399f9464cb1",
+                  "file": "security-audit.spec.ts",
+                  "line": 88,
                   "column": 7
                 }
               ]
@@ -551,11 +383,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-12T05:34:21.170Z",
-    "duration": 6326.904,
-    "expected": 8,
+    "startTime": "2026-12-13T03:58:22.937Z",
+    "duration": 1058.172,
+    "expected": 5,
     "skipped": 0,
-    "unexpected": 2,
+    "unexpected": 1,
     "flaky": 0
   }
 }

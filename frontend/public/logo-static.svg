@@ -1,0 +1,28 @@
+<svg width="260" height="104" viewBox="0 8 260 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .logo-name { fill: #0f172a; }
+    .logo-tagline { fill: #64748b; }
+    .orbit { color: #94a3b8; }
+    @media (prefers-color-scheme: dark) {
+      .logo-name { fill: #f8fafc; }
+      .logo-tagline { fill: #94a3b8; }
+      .orbit { color: #334155; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="voice-grad" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="bar-grad-1" x1="0" y1="0" x2="0" y2="40"><stop stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient>
+    <linearGradient id="bar-grad-2" x1="0" y1="0" x2="0" y2="55"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/></linearGradient>
+    <linearGradient id="bar-grad-3" x1="0" y1="0" x2="0" y2="30"><stop stop-color="#f43f5e"/><stop offset="1" stop-color="#e11d48"/></linearGradient>
+  </defs>
+  <ellipse class="orbit" cx="60" cy="60" rx="45" ry="20" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" transform="rotate(-15 60 60)"/>
+  <path d="M40 38C40 31.3726 45.3726 26 52 26H78C84.6274 26 90 31.3726 90 38V56C90 62.6274 84.6274 68 78 68H66L53 78V68H52C45.3726 68 40 62.6274 40 56V38Z" fill="url(#voice-grad)" opacity=".95"/>
+  <rect x="49" y="44" width="6" height="16" rx="2" fill="url(#bar-grad-1)"/>
+  <rect x="59" y="38" width="6" height="22" rx="2" fill="url(#bar-grad-2)"/>
+  <rect x="69" y="48" width="6" height="12" rx="2" fill="url(#bar-grad-3)"/>
+  <text x="115" y="54" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="32" letter-spacing="-.5" class="logo-name">Poll<tspan fill="#38bdf8">Orbit</tspan></text>
+  <text x="116" y="74" font-family="system-ui, -apple-system, sans-serif" font-weight="500" font-size="13" letter-spacing="1.5" class="logo-tagline">RAISE YOUR VOICE</text>
+</svg>
