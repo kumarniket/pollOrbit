@@ -25,7 +25,6 @@ public class VotingService {
     @CacheEvict(value = "pollAnalytics", key = "#pollId")
     public void castVote(String pollId, Long optionId, String auth0Id) {
         Poll poll = pollRepository.findByPollId(pollId)
-                .or(() -> parseNumericId(pollId).flatMap(pollRepository::findById))
                 .orElseThrow(() -> new RuntimeException("Poll not found with pollId: " + pollId));
 
         if (voteRepository.findByPollIdAndUserId(poll.getId(), getUserId(auth0Id)).isPresent()) {
@@ -49,13 +48,5 @@ public class VotingService {
 
     private Long getUserId(String auth0Id) {
         return userRepository.findByAuth0Id(auth0Id).orElseThrow().getId();
-    }
-
-    private java.util.Optional<Long> parseNumericId(String pollId) {
-        try {
-            return java.util.Optional.of(Long.parseLong(pollId));
-        } catch (NumberFormatException ignored) {
-            return java.util.Optional.empty();
-        }
     }
 }

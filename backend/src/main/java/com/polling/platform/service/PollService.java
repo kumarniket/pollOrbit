@@ -83,21 +83,9 @@ public class PollService {
     @Transactional(readOnly = true)
     public PollDetailResponse getPollDetails(String pollId) {
         Poll poll = pollRepository.findByPollId(pollId)
-                .or(() -> parseNumericId(pollId).flatMap(pollRepository::findById))
                 .orElseThrow(() -> new RuntimeException("Poll not found with pollId: " + pollId));
-
-        long totalVotes = poll.getPollId() != null && poll.getPollId().equals(pollId)
-                ? voteRepository.countByPollId(pollId)
-                : voteRepository.countByPollInternalId(poll.getId());
+        long totalVotes = voteRepository.countByPollId(pollId);
         return toPollDetailResponse(poll, totalVotes, true);
-    }
-
-    private java.util.Optional<Long> parseNumericId(String pollId) {
-        try {
-            return java.util.Optional.of(Long.parseLong(pollId));
-        } catch (NumberFormatException ignored) {
-            return java.util.Optional.empty();
-        }
     }
 
     private String generateOpaquePollId() {
@@ -222,12 +210,12 @@ public class PollService {
         Page<Poll> polls = pollRepository.findByStatusIn(
                         List.of(Poll.PollStatus.LIVE, Poll.PollStatus.UPCOMING, Poll.PollStatus.ENDED),
                         pageable);
-        List<Long> pollIds = polls.getContent().stream().map(Poll::getId).toList();
-        Map<Long, Long> voteCounts = pollIds.isEmpty()
+        List<String> pollIds = polls.getContent().stream().map(Poll::getPollId).toList();
+        Map<String, Long> voteCounts = pollIds.isEmpty()
                 ? Map.of()
                 : voteRepository.countByPollIds(pollIds).stream()
                         .collect(Collectors.toMap(PollVoteCount::getPollId, PollVoteCount::getTotalVotes));
 
-        return polls.map(poll -> toPollDetailResponse(poll, voteCounts.getOrDefault(poll.getId(), 0L), false));
+        return polls.map(poll -> toPollDetailResponse(poll, voteCounts.getOrDefault(poll.getPollId(), 0L), false));
     }
 }

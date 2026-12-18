@@ -88,6 +88,7 @@ class PollServiceTest {
     void publicPollsAreMappedToSafeDtos() throws Exception {
         Poll poll = new Poll();
         poll.setId(7L);
+        poll.setPollId("poll-7");
         poll.setTitle("Example poll");
         poll.setDescription("Example description");
         poll.setStartTime(Instant.parse("2026-01-01T00:00:00Z"));
@@ -111,11 +112,12 @@ class PollServiceTest {
         PollRepository pollRepository = mock(PollRepository.class);
         VoteRepository voteRepository = mock(VoteRepository.class);
         PollVoteCount pollVoteCount = mock(PollVoteCount.class);
-        when(pollVoteCount.getPollId()).thenReturn(7L);
+        when(pollVoteCount.getPollId()).thenReturn("poll-7");
         when(pollVoteCount.getTotalVotes()).thenReturn(5L);
-        when(voteRepository.countByPollIds(List.of(7L, 8L))).thenReturn(List.of(pollVoteCount));
+        when(voteRepository.countByPollIds(List.of("poll-7", "poll-8"))).thenReturn(List.of(pollVoteCount));
         Poll upcomingPoll = new Poll();
         upcomingPoll.setId(8L);
+        upcomingPoll.setPollId("poll-8");
         upcomingPoll.setTitle("Upcoming poll");
         upcomingPoll.setStartTime(Instant.parse("2026-01-03T00:00:00Z"));
         upcomingPoll.setEndTime(Instant.parse("2026-01-04T00:00:00Z"));
@@ -155,7 +157,7 @@ class PollServiceTest {
         verify(pollRepository).findByStatusIn(
                 List.of(Poll.PollStatus.LIVE, Poll.PollStatus.UPCOMING, Poll.PollStatus.ENDED),
                 Pageable.unpaged());
-        verify(voteRepository).countByPollIds(List.of(7L, 8L));
+        verify(voteRepository).countByPollIds(List.of("poll-7", "poll-8"));
     }
 
     @Test
