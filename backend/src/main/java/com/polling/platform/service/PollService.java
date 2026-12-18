@@ -24,12 +24,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -56,7 +54,7 @@ public class PollService {
         poll.setEndTime(request.getEndTime());
         poll.setStatus(Poll.PollStatus.UPCOMING);
 
-        poll.setPollId(generateReadablePollId());
+        poll.setPollId(generateOpaquePollId());
 
         if (request.getCountryId() != null) {
             Country country = countryRepository.findById(request.getCountryId()).orElse(null);
@@ -102,17 +100,14 @@ public class PollService {
         }
     }
 
-    private String generateReadablePollId() {
+    private String generateOpaquePollId() {
         for (int attempt = 0; attempt < 10; attempt++) {
-            Instant now = Instant.now();
-            String dateTime = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
-                    .withZone(ZoneOffset.UTC)
-                    .format(now);
-            String uniqueSuffix = UUID.randomUUID().toString()
-                    .replace("-", "")
-                    .substring(0, 8)
-                    .toUpperCase();
-            String candidate = "PO-" + dateTime + "-" + uniqueSuffix;
+            byte[] randomBytes = new byte[24];
+            new SecureRandom().nextBytes(randomBytes);
+            String randomPart = Base64.getUrlEncoder()
+                    .withoutPadding()
+                    .encodeToString(randomBytes);
+            String candidate = "PO-" + randomPart;
             if (pollRepository.findByPollId(candidate).isEmpty()) {
                 return candidate;
             }
