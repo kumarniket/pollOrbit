@@ -24,7 +24,7 @@ class OpenApiDocumentationTest {
     private static final String[][] DOCUMENTED_OPERATIONS = {
             {"/api/polls", "post"},
             {"/api/polls/public", "get"},
-            {"/api/polls/{pollId}", "get"},
+            {"/api/polls", "get"},
             {"/api/polls/my", "get"},
             {"/api/polls/voted", "get"},
             {"/api/polls/voted/page", "get"},
