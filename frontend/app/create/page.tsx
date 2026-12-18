@@ -111,6 +111,13 @@ export default function CreatePollPage() {
       return;
     }
 
+    // Validate end date is after start date
+    if (new Date(endTime) <= new Date(startTime)) {
+      alert('End date and time must be after start date and time.');
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
       const token = await getAccessTokenSilently();

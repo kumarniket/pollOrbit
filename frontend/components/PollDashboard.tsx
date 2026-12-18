@@ -7,13 +7,13 @@ import { apiFetch, apiUrl } from '@/lib/api';
 import { logger } from '@/lib/logger';
 
 interface AnalyticsData {
-  pollId: number;
+  pollId: string;
   totalVotes: number;
   optionVoteCounts: Record<string, number>;
   optionPercentages: Record<string, number>;
 }
 
-export default function PollDashboard({ pollId }: { pollId: number }) {
+export default function PollDashboard({ pollId }: { pollId: string }) {
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -50,8 +50,8 @@ export default function PollDashboard({ pollId }: { pollId: number }) {
     };
   }, [pollId]);
 
-  if (loading) return <div className="glass-strong rounded-xl p-8 text-center text-slate-600 dark:text-slate-300">Loading results...</div>;
-  if (!analytics) return <div className="glass-strong rounded-xl p-8 text-center text-red-600 dark:text-red-400">Failed to load data</div>;
+  if (loading) return <div className="glass-strong rounded-xl p-8 text-center text-slate-500 dark:text-slate-400">Loading results...</div>;
+  if (!analytics) return <div className="glass-strong rounded-xl p-8 text-center text-slate-400 dark:text-slate-300">Failed to load data</div>;
 
   return (
     <div className="glass-strong rounded-2xl p-8">
@@ -63,11 +63,11 @@ export default function PollDashboard({ pollId }: { pollId: number }) {
             <div key={option} className="space-y-1">
               <div className="flex justify-between text-sm">
                 <span className="font-medium text-slate-800 dark:text-slate-200">{option}</span>
-                <span className="text-slate-500 dark:text-slate-400">{count} votes ({percentage.toFixed(1)}%)</span>
+                <span className="text-slate-400 dark:text-slate-300">{count} votes ({percentage.toFixed(1)}%)</span>
               </div>
               <div className="w-full bg-slate-100 dark:bg-slate-700/80 rounded-full h-3">
                 <div
-                  className="bg-primary-600 dark:bg-primary-400 h-3 rounded-full transition-all duration-300"
+                  className="bg-slate-800 dark:bg-slate-500 h-3 rounded-full transition-all duration-300"
                   style={{ width: `${percentage}%` }}
                 ></div>
               </div>

@@ -42,9 +42,9 @@ public class PollController {
         return ResponseEntity.ok(pollService.getPublicPolls(pageable));
     }
 
-    @GetMapping("/{pollId}")
-    @Operation(summary = "Get poll details")
-    public ResponseEntity<PollDetailResponse> getPollDetails(@PathVariable Long pollId) {
+    @GetMapping
+    @Operation(summary = "Get poll details by pollId")
+    public ResponseEntity<PollDetailResponse> getPollDetails(@RequestParam String pollId) {
         return ResponseEntity.ok(pollService.getPollDetails(pollId));
     }
 

@@ -19,4 +19,6 @@ public interface PollRepository extends JpaRepository<Poll, Long> {
         countQuery = "SELECT COUNT(v) FROM Vote v WHERE v.user.id = :userId"
     )
     Page<Poll> findByVotedByUser(Long userId, Pageable pageable);
+
+    Poll findByPollId(String pollId);
 }

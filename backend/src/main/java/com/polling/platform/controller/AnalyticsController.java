@@ -16,7 +16,7 @@ public class AnalyticsController {
 
     @GetMapping("/poll/{pollId}")
     @Operation(summary = "Get poll analytics")
-    public PollAnalyticsResponse getPollAnalytics(@PathVariable Long pollId) {
+    public PollAnalyticsResponse getPollAnalytics(@PathVariable String pollId) {
         return analyticsService.getPollAnalytics(pollId);
     }
 }

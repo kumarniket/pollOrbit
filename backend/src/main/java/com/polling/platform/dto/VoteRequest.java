@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class VoteRequest {
-    private Long pollId;
+    private String pollId;
     private Long optionId;
 }

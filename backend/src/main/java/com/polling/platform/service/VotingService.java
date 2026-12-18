@@ -21,12 +21,12 @@ public class VotingService {
     private final PollOptionRepository pollOptionRepository;
 
     @Transactional
-    public void castVote(Long pollId, Long optionId, String auth0Id) {
+    public void castVote(String pollId, Long optionId, String auth0Id) {
         if (voteRepository.existsByPollIdAndUserId(pollId, getUserId(auth0Id))) {
             throw new RuntimeException("User already voted on this poll");
         }
 
-        Poll poll = pollRepository.findById(pollId).orElseThrow();
+        Poll poll = pollRepository.findByPollId(pollId).orElseThrow(() -> new RuntimeException("Poll not found with pollId: " + pollId));
         if (poll.getStatus() != Poll.PollStatus.LIVE) {
             throw new RuntimeException("Poll is not active");
         }

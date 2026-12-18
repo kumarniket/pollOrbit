@@ -33,7 +33,7 @@ public class VoteController {
     }
 
     @MessageMapping("/poll/{pollId}/vote")
-    public void handleWebSocketVote(@DestinationVariable Long pollId, Long optionId, String auth0Id) {
+    public void handleWebSocketVote(@DestinationVariable String pollId, Long optionId, String auth0Id) {
         votingService.castVote(pollId, optionId, auth0Id);
         messagingTemplate.convertAndSend("/topic/poll/" + pollId, "UPDATE");
     }

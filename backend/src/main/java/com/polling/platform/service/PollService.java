@@ -52,6 +52,14 @@ public class PollService {
         poll.setEndTime(request.getEndTime());
         poll.setStatus(Poll.PollStatus.UPCOMING);
 
+        // Generate random poll ID from combination of present time + day + month + year
+        long now = System.currentTimeMillis();
+        int day = java.time.LocalDate.now().getDayOfMonth();
+        int month = java.time.LocalDate.now().getMonthValue();
+        int year = java.time.LocalDate.now().getYear();
+        String generatedPollId = String.format("%d-%d-%d-%d", now, day, month, year);
+        poll.setPollId(generatedPollId);
+
         if (request.getCountryId() != null) {
             Country country = countryRepository.findById(request.getCountryId()).orElse(null);
             poll.setCountry(country);
@@ -77,9 +85,9 @@ public class PollService {
     }
 
     @Transactional(readOnly = true)
-    public PollDetailResponse getPollDetails(Long pollId) {
-        Poll poll = pollRepository.findById(pollId)
-                .orElseThrow(() -> new RuntimeException("Poll not found"));
+    public PollDetailResponse getPollDetails(String pollId) {
+        Poll poll = pollRepository.findByPollId(pollId)
+                .orElseThrow(() -> new RuntimeException("Poll not found with pollId: " + pollId));
 
         return toPollDetailResponse(poll, voteRepository.countByPollId(pollId), true);
     }

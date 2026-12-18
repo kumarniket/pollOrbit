@@ -18,8 +18,8 @@ public class AnalyticsService {
     private final PollRepository pollRepository;
     private final VoteRepository voteRepository;
 
-    public PollAnalyticsResponse getPollAnalytics(Long pollId) {
-        Poll poll = pollRepository.findById(pollId).orElseThrow(() -> new RuntimeException("Poll not found"));
+    public PollAnalyticsResponse getPollAnalytics(String pollId) {
+        Poll poll = pollRepository.findByPollId(pollId).orElseThrow(() -> new RuntimeException("Poll not found with pollId: " + pollId));
         List<PollOption> options = poll.getOptions();
 
         long totalVotes = voteRepository.countByPollId(pollId);

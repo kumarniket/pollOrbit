@@ -66,11 +66,13 @@ export default function PollDetailPage() {
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('id');
-    if (!id || !/^\d+$/.test(id)) {
+    // Accept both numeric IDs and new random format (e.g., "1234567890-3-12-2026")
+    if (!id) {
       setLoadError('A valid poll ID was not provided.');
       setLoading(false);
       return;
     }
+    // Accept any non-empty ID - both numeric and random format
     setPollId(id);
   }, []);
 
@@ -336,7 +338,7 @@ export default function PollDetailPage() {
               </div>
 
               {/* Voting Section */}
-              {isLive && (
+              {isLive && !hasVoted && (
                 <div className="border-t border-slate-200 dark:border-slate-700 pt-8">
                   <div className="flex items-center justify-between mb-6">
                     <h3 className="font-display font-semibold text-heading-md text-slate-900 dark:text-white">
@@ -354,18 +356,19 @@ export default function PollDetailPage() {
                       const percentage = option.percentage || 0;
                       const isSelected = votedOption === option.id;
                       const voteCount = option.voteCount || 0;
+                      const canVoteNow = canVote && !voting;
 
                       return (
                         <button
                           key={option.id}
-                          onClick={() => canVote && handleVote(option.id)}
-                          disabled={!canVote || voting}
+                          onClick={() => canVoteNow && handleVote(option.id)}
+                          disabled={!canVoteNow || voting}
                           className={cn(
                             'relative w-full text-left p-5 rounded-2xl border-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
                             isSelected
-                              ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                              : 'border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-700 bg-white dark:bg-slate-800/50',
-                            !canVote && 'opacity-60 cursor-not-allowed'
+                              ? 'border-slate-500 bg-slate-100 dark:border-slate-900 dark:bg-slate-950'
+                              : 'border-slate-300 dark:border-slate-600 hover:border-primary-400 dark:hover:border-primary-600 bg-slate-50 dark:bg-slate-900/50',
+                            !canVoteNow && 'opacity-60 cursor-not-allowed'
                           )}
                           style={{ animationDelay: `${index * 50}ms` }}
                         >
@@ -374,11 +377,11 @@ export default function PollDetailPage() {
                             <div className={cn(
                               'w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all',
                               isSelected
-                                ? 'border-primary-500 bg-primary-500'
-                                : 'border-slate-300 dark:border-slate-600'
+                                ? 'border-slate-900 bg-slate-50'
+                                : 'border-slate-600 dark:border-slate-500'
                             )}>
                               {isSelected && (
-                                <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <svg className="w-3.5 h-3.5 text-slate-900 dark:text-white" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                                 </svg>
                               )}
@@ -388,7 +391,7 @@ export default function PollDetailPage() {
                             <div className="flex-1 min-w-0">
                               <p className={cn(
                                 'font-medium text-slate-900 dark:text-white truncate',
-                                isSelected && 'text-primary-700 dark:text-primary-300'
+                                isSelected && 'text-slate-900 dark:text-white'
                               )}>
                                 {option.optionText}
                               </p>
@@ -396,7 +399,7 @@ export default function PollDetailPage() {
                                 <div className="flex items-center gap-3 mt-2">
                                   <div className="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                     <div
-                                      className="h-full bg-gradient-to-r from-primary-500 to-cyan-500 rounded-full transition-all duration-500 ease-out"
+                                      className="h-full bg-slate-500 rounded-full transition-all duration-500 ease-out"
                                       style={{ width: `${percentage}%` }}
                                       role="progressbar"
                                       aria-valuenow={Math.round(percentage)}
@@ -405,7 +408,7 @@ export default function PollDetailPage() {
                                       aria-label={`${option.optionText}: ${percentage.toFixed(1)}%`}
                                     />
                                   </div>
-                                  <span className="text-body-sm font-mono font-medium text-slate-600 dark:text-slate-400 w-16 text-right tabular-nums">
+                                  <span className="text-body-sm font-mono font-medium text-slate-500 dark:text-slate-400 w-16 text-right tabular-nums">
                                     {percentage.toFixed(1)}%
                                   </span>
                                 </div>
@@ -421,7 +424,7 @@ export default function PollDetailPage() {
 
                             {/* Voting indicator */}
                             {voting && isSelected && (
-                              <svg className="animate-spin w-5 h-5 text-primary-500" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                              <svg className="animate-spin w-5 h-5 text-slate-900 dark:text-white" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                               </svg>
