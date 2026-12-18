@@ -220,8 +220,8 @@ export function Testimonials({ className }: { className?: string }) {
 
                     {/* Results */}
                     {testimonial.results && (
-                      <div className="mb-6 p-4 bg-primary-50 dark:bg-primary-900/20 rounded-xl border border-primary-100 dark:border-primary-800">
-                        <div className="flex items-center gap-2 text-primary-700 dark:text-primary-300">
+                      <div className="mb-6 p-4 bg-slate-50 dark:bg-slate-900/20 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                           <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                           </svg>
@@ -267,7 +267,7 @@ export function Testimonials({ className }: { className?: string }) {
                 className={cn(
                   'w-2.5 h-2.5 rounded-full transition-all duration-300',
                   i === Math.floor(currentIndex / cardsPerView)
-                    ? 'bg-primary-600 w-8'
+                    ? 'bg-slate-900 w-8'
                     : 'bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 dark:hover:bg-slate-500'
                 )}
               />
