@@ -166,6 +166,7 @@ class PollServiceTest {
 
         Poll poll = new Poll();
         poll.setId(12L);
+        poll.setPollId("poll-12");
         poll.setTitle("Example poll");
         poll.setStartTime(Instant.parse("2026-01-01T00:00:00Z"));
         poll.setEndTime(Instant.parse("2026-01-02T00:00:00Z"));
@@ -174,9 +175,9 @@ class PollServiceTest {
         poll.setOptions(List.of());
 
         PollRepository pollRepository = mock(PollRepository.class);
-        when(pollRepository.findById(12L)).thenReturn(Optional.of(poll));
+        when(pollRepository.findByPollId("poll-12")).thenReturn(Optional.of(poll));
         VoteRepository voteRepository = mock(VoteRepository.class);
-        when(voteRepository.countByPollId(12L)).thenReturn(3L);
+        when(voteRepository.countByPollId("poll-12")).thenReturn(3L);
 
         PollService service = new PollService(
                 pollRepository,
@@ -186,7 +187,7 @@ class PollServiceTest {
                 mock(DistrictRepository.class),
                 voteRepository);
 
-        PollDetailResponse response = service.getPollDetails(12L);
+        PollDetailResponse response = service.getPollDetails("poll-12");
 
         assertEquals("Poll Creator", response.getCreator().getName());
         assertEquals("creator@example.com", response.getCreator().getEmail());
