@@ -1,6 +1,8 @@
 spring:
   cache:
     type: none
+  flyway:
+    repair-on-migrate: true
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/pollorbit}
     username: ${DB_USERNAME}
