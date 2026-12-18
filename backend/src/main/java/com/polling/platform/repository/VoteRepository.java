@@ -26,4 +26,10 @@ public interface VoteRepository extends JpaRepository<Vote, Long> {
 
     @Query("SELECT COUNT(v) FROM Vote v WHERE v.poll.pollId = :pollId AND v.option.id = :optionId")
     long countByPollIdAndOptionId(@Param("pollId") String pollId, @Param("optionId") Long optionId);
+
+    @Query("SELECT COUNT(v) FROM Vote v WHERE v.poll.id = :pollId")
+    long countByPollInternalId(@Param("pollId") Long pollId);
+
+    @Query("SELECT COUNT(v) FROM Vote v WHERE v.poll.id = :pollId AND v.option.id = :optionId")
+    long countByPollInternalIdAndOptionId(@Param("pollId") Long pollId, @Param("optionId") Long optionId);
 }

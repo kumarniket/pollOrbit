@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/api/polls/my", "/api/polls/voted", "/api/polls/voted/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/polls/public", "/api/polls/public/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/polls").permitAll()
                 .requestMatchers("/ws/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/polls/*", "/api/analytics/**", "/api/locations/**", "/actuator/health").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")

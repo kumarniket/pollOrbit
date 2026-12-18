@@ -87,9 +87,21 @@ public class PollService {
     @Transactional(readOnly = true)
     public PollDetailResponse getPollDetails(String pollId) {
         Poll poll = pollRepository.findByPollId(pollId)
+                .or(() -> parseNumericId(pollId).flatMap(pollRepository::findById))
                 .orElseThrow(() -> new RuntimeException("Poll not found with pollId: " + pollId));
 
-        return toPollDetailResponse(poll, voteRepository.countByPollId(pollId), true);
+        long totalVotes = poll.getPollId() != null && poll.getPollId().equals(pollId)
+                ? voteRepository.countByPollId(pollId)
+                : voteRepository.countByPollInternalId(poll.getId());
+        return toPollDetailResponse(poll, totalVotes, true);
+    }
+
+    private java.util.Optional<Long> parseNumericId(String pollId) {
+        try {
+            return java.util.Optional.of(Long.parseLong(pollId));
+        } catch (NumberFormatException ignored) {
+            return java.util.Optional.empty();
+        }
     }
 
     private PollDetailResponse toPollDetailResponse(Poll poll, long totalVotes, boolean includeCreatorEmail) {

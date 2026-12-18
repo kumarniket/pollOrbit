@@ -24,11 +24,14 @@ public class VotingService {
     @Transactional
     @CacheEvict(value = "pollAnalytics", key = "#pollId")
     public void castVote(String pollId, Long optionId, String auth0Id) {
-        if (voteRepository.existsByPollIdAndUserId(pollId, getUserId(auth0Id))) {
+        Poll poll = pollRepository.findByPollId(pollId)
+                .or(() -> parseNumericId(pollId).flatMap(pollRepository::findById))
+                .orElseThrow(() -> new RuntimeException("Poll not found with pollId: " + pollId));
+
+        if (voteRepository.findByPollIdAndUserId(poll.getId(), getUserId(auth0Id)).isPresent()) {
             throw new RuntimeException("User already voted on this poll");
         }
 
-        Poll poll = pollRepository.findByPollId(pollId).orElseThrow(() -> new RuntimeException("Poll not found with pollId: " + pollId));
         if (poll.getStatus() != Poll.PollStatus.LIVE) {
             throw new RuntimeException("Poll is not active");
         }
@@ -46,5 +49,13 @@ public class VotingService {
 
     private Long getUserId(String auth0Id) {
         return userRepository.findByAuth0Id(auth0Id).orElseThrow().getId();
+    }
+
+    private java.util.Optional<Long> parseNumericId(String pollId) {
+        try {
+            return java.util.Optional.of(Long.parseLong(pollId));
+        } catch (NumberFormatException ignored) {
+            return java.util.Optional.empty();
+        }
     }
 }
