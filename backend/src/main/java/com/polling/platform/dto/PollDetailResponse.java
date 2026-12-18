@@ -8,6 +8,7 @@ import java.util.List;
 @Data
 public class PollDetailResponse {
     private Long id;
+    private String pollId;
     private String title;
     private String description;
     private Instant startTime;

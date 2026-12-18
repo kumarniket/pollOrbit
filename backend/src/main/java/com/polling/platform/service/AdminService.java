@@ -57,6 +57,7 @@ public class AdminService {
         return pollRepository.findByCreatorId(userId).stream().map(poll -> {
             UserPollSummary summary = new UserPollSummary();
             summary.setId(poll.getId());
+            summary.setPollId(poll.getPollId());
             summary.setTitle(poll.getTitle());
             summary.setStatus(poll.getStatus().name());
             summary.setStartTime(poll.getStartTime());

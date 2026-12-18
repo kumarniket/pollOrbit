@@ -14,6 +14,7 @@ import { POLL_CATEGORIES } from '@/lib/pollCategories';
 
 interface Poll {
   id: number | string;
+  pollId?: string;
   title: string;
   description?: string;
   status: 'LIVE' | 'UPCOMING' | 'ENDED' | 'DRAFT';

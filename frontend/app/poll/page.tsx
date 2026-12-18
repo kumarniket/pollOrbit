@@ -23,6 +23,7 @@ interface PollOption {
 
 interface PollDetail {
   id: number;
+  pollId: string;
   title: string;
   description: string;
   startTime: string;
@@ -88,7 +89,7 @@ export default function PollDetailPage() {
 
     const fetchPoll = async () => {
       try {
-        const response = await apiFetch(`/api/polls/${encodeURIComponent(pollId)}`);
+        const response = await apiFetch(`/api/polls?pollId=${encodeURIComponent(pollId)}`);
         if (!response.ok) {
           throw new Error(response.status === 404
             ? 'The poll you are looking for does not exist.'
@@ -96,7 +97,7 @@ export default function PollDetailPage() {
         }
 
         const pollData: PollDetail = await response.json();
-        if (String(pollData.id) !== pollId) {
+        if (pollData.pollId && pollData.pollId !== pollId) {
           throw new Error('The API returned a different poll than the one requested.');
         }
 
@@ -148,7 +149,7 @@ export default function PollDetailPage() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ pollId: poll.id, optionId }),
+        body: JSON.stringify({ pollId: poll.pollId || pollId, optionId }),
       });
       if (!response.ok) {
         throw new Error(`Failed to submit vote (HTTP ${response.status})`);
@@ -156,7 +157,7 @@ export default function PollDetailPage() {
 
       setVotedOption(optionId);
       setHasVoted(true);
-      const analyticsResponse = await apiFetch(`/api/analytics/poll/${poll.id}`);
+      const analyticsResponse = await apiFetch(`/api/analytics/poll/${encodeURIComponent(poll.pollId || pollId)}`);
       if (analyticsResponse.ok) {
         const analytics = await analyticsResponse.json();
         setPoll(current => current ? {
@@ -481,7 +482,7 @@ export default function PollDetailPage() {
             </Card>
 
             {/* Live Results Dashboard */}
-            <PollDashboard pollId={poll.id} />
+            <PollDashboard pollId={poll.pollId || pollId} />
           </div>
         </div>
       </main>

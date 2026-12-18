@@ -95,6 +95,7 @@ public class PollService {
     private PollDetailResponse toPollDetailResponse(Poll poll, long totalVotes, boolean includeCreatorEmail) {
         PollDetailResponse response = new PollDetailResponse();
         response.setId(poll.getId());
+        response.setPollId(poll.getPollId());
         response.setTitle(poll.getTitle());
         response.setDescription(poll.getDescription());
         response.setStartTime(poll.getStartTime());
@@ -153,6 +154,7 @@ public class PollService {
         return polls.stream().map(poll -> {
             UserPollSummary summary = new UserPollSummary();
             summary.setId(poll.getId());
+            summary.setPollId(poll.getPollId());
             summary.setTitle(poll.getTitle());
             summary.setStatus(poll.getStatus().name());
             summary.setStartTime(poll.getStartTime());
@@ -182,6 +184,7 @@ public class PollService {
             Poll poll = vote.getPoll();
             UserPollSummary summary = new UserPollSummary();
             summary.setId(poll.getId());
+            summary.setPollId(poll.getPollId());
             summary.setTitle(poll.getTitle());
             summary.setStatus(poll.getStatus().name());
             summary.setStartTime(poll.getStartTime());

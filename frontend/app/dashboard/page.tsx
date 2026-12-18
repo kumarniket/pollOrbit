@@ -9,6 +9,7 @@ import { logger } from '@/lib/logger';
 
 interface UserPollSummary {
   id: number;
+  pollId?: string;
   title: string;
   status: string;
   startTime: string;
@@ -139,7 +140,7 @@ export default function UserDashboard() {
             ) : (
               <div className="divide-y divide-gray-100">
                 {createdPolls.map(poll => (
-                  <Link key={poll.id} href={`/poll/?id=${poll.id}`} className="block p-6 hover:bg-gray-50 transition">
+                  <Link key={poll.id} href={`/poll/?id=${encodeURIComponent(poll.pollId || String(poll.id))}`} className="block p-6 hover:bg-gray-50 transition">
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900">{poll.title}</h3>
@@ -173,7 +174,7 @@ export default function UserDashboard() {
             ) : (
               <div className="divide-y divide-gray-100">
                 {votedPolls.map(poll => (
-                  <Link key={poll.id} href={`/poll/?id=${poll.id}`} className="block p-6 hover:bg-gray-50 transition">
+                  <Link key={poll.id} href={`/poll/?id=${encodeURIComponent(poll.pollId || String(poll.id))}`} className="block p-6 hover:bg-gray-50 transition">
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900">{poll.title}</h3>

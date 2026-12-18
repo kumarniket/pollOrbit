@@ -6,6 +6,7 @@ import java.time.Instant;
 @Data
 public class UserPollSummary {
     private Long id;
+    private String pollId;
     private String title;
     private String status;
     private Instant startTime;

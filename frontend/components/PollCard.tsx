@@ -10,6 +10,7 @@ import { ChartBarIcon, MapPinIcon, ClockIcon } from '@heroicons/react/24/outline
 interface PollCardProps {
   poll: {
     id: number | string;
+    pollId?: string;
     title: string;
     description?: string;
     status: 'LIVE' | 'UPCOMING' | 'ENDED' | 'DRAFT';
@@ -129,7 +130,7 @@ export default function PollCard({ poll, variant = 'default', onClick }: PollCar
 
   return (
     <Link
-      href={`/poll/?id=${poll.id}`}
+      href={`/poll/?id=${encodeURIComponent(poll.pollId || String(poll.id))}`}
       onClick={handleClick}
       className={cn('block h-full', variant === 'featured' && 'lg:col-span-2', variant === 'compact' && 'w-full')}
     >
