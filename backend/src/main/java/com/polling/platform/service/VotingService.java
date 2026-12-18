@@ -9,6 +9,7 @@ import com.polling.platform.repository.PollRepository;
 import com.polling.platform.repository.UserRepository;
 import com.polling.platform.repository.VoteRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ public class VotingService {
     private final PollOptionRepository pollOptionRepository;
 
     @Transactional
+    @CacheEvict(value = "pollAnalytics", key = "#pollId")
     public void castVote(String pollId, Long optionId, String auth0Id) {
         if (voteRepository.existsByPollIdAndUserId(pollId, getUserId(auth0Id))) {
             throw new RuntimeException("User already voted on this poll");

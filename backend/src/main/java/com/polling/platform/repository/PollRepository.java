@@ -20,5 +20,5 @@ public interface PollRepository extends JpaRepository<Poll, Long> {
     )
     Page<Poll> findByVotedByUser(Long userId, Pageable pageable);
 
-    Poll findByPollId(String pollId);
+    java.util.Optional<Poll> findByPollId(String pollId);
 }

@@ -11,16 +11,19 @@ import java.util.Optional;
 
 public interface VoteRepository extends JpaRepository<Vote, Long> {
     Optional<Vote> findByPollIdAndUserId(Long pollId, Long userId);
-    boolean existsByPollIdAndUserId(Long pollId, Long userId);
+
+    @Query("SELECT CASE WHEN COUNT(v) > 0 THEN true ELSE false END FROM Vote v WHERE v.poll.pollId = :pollId AND v.user.id = :userId")
+    boolean existsByPollIdAndUserId(@Param("pollId") String pollId, @Param("userId") Long userId);
+
     List<Vote> findByUserId(Long userId);
     Page<Vote> findByUserId(Long userId, Pageable pageable);
 
     @Query("SELECT v.poll.id AS pollId, COUNT(v) AS totalVotes FROM Vote v WHERE v.poll.id IN :pollIds GROUP BY v.poll.id")
     List<PollVoteCount> countByPollIds(@Param("pollIds") List<Long> pollIds);
 
-    @Query("SELECT COUNT(v) FROM Vote v WHERE v.poll.id = :pollId")
-    long countByPollId(Long pollId);
+    @Query("SELECT COUNT(v) FROM Vote v WHERE v.poll.pollId = :pollId")
+    long countByPollId(@Param("pollId") String pollId);
 
-    @Query("SELECT COUNT(v) FROM Vote v WHERE v.poll.id = :pollId AND v.option.id = :optionId")
-    long countByPollIdAndOptionId(Long pollId, Long optionId);
+    @Query("SELECT COUNT(v) FROM Vote v WHERE v.poll.pollId = :pollId AND v.option.id = :optionId")
+    long countByPollIdAndOptionId(@Param("pollId") String pollId, @Param("optionId") Long optionId);
 }

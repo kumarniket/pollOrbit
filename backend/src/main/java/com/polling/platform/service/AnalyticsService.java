@@ -6,6 +6,7 @@ import com.polling.platform.entity.PollOption;
 import com.polling.platform.repository.PollRepository;
 import com.polling.platform.repository.VoteRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -18,6 +19,7 @@ public class AnalyticsService {
     private final PollRepository pollRepository;
     private final VoteRepository voteRepository;
 
+    @Cacheable(value = "pollAnalytics", key = "#pollId")
     public PollAnalyticsResponse getPollAnalytics(String pollId) {
         Poll poll = pollRepository.findByPollId(pollId).orElseThrow(() -> new RuntimeException("Poll not found with pollId: " + pollId));
         List<PollOption> options = poll.getOptions();
