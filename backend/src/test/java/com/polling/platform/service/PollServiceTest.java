@@ -72,6 +72,7 @@ class PollServiceTest {
         String json = new ObjectMapper().findAndRegisterModules().writeValueAsString(response);
 
         assertEquals(7L, response.getId());
+        assertTrue(response.getPollId().matches("PO-[0-9]{8}_[0-9]{6}-[A-Z0-9]{8}"));
         assertEquals("Example poll", response.getTitle());
         assertEquals("Technology", response.getCategory());
         assertEquals(0L, response.getTotalVotes());

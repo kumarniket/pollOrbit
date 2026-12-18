@@ -24,8 +24,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -52,13 +56,7 @@ public class PollService {
         poll.setEndTime(request.getEndTime());
         poll.setStatus(Poll.PollStatus.UPCOMING);
 
-        // Generate random poll ID from combination of present time + day + month + year
-        long now = System.currentTimeMillis();
-        int day = java.time.LocalDate.now().getDayOfMonth();
-        int month = java.time.LocalDate.now().getMonthValue();
-        int year = java.time.LocalDate.now().getYear();
-        String generatedPollId = String.format("%d-%d-%d-%d", now, day, month, year);
-        poll.setPollId(generatedPollId);
+        poll.setPollId(generateReadablePollId());
 
         if (request.getCountryId() != null) {
             Country country = countryRepository.findById(request.getCountryId()).orElse(null);
@@ -102,6 +100,24 @@ public class PollService {
         } catch (NumberFormatException ignored) {
             return java.util.Optional.empty();
         }
+    }
+
+    private String generateReadablePollId() {
+        for (int attempt = 0; attempt < 10; attempt++) {
+            Instant now = Instant.now();
+            String dateTime = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
+                    .withZone(ZoneOffset.UTC)
+                    .format(now);
+            String uniqueSuffix = UUID.randomUUID().toString()
+                    .replace("-", "")
+                    .substring(0, 8)
+                    .toUpperCase();
+            String candidate = "PO-" + dateTime + "-" + uniqueSuffix;
+            if (pollRepository.findByPollId(candidate).isEmpty()) {
+                return candidate;
+            }
+        }
+        throw new IllegalStateException("Unable to generate a unique poll ID");
     }
 
     private PollDetailResponse toPollDetailResponse(Poll poll, long totalVotes, boolean includeCreatorEmail) {
