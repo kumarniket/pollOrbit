@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -59,11 +59,81 @@ export default function PollDetailPage() {
   const [voteError, setVoteError] = useState('');
   const [showShare, setShowShare] = useState(false);
   const [copied, setCopied] = useState(false);
+  const qrRef = useRef<SVGSVGElement | null>(null);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleDownloadQR = () => {
+    if (!qrRef.current) return;
+    const qrInner = qrRef.current.innerHTML;
+
+    const width = 1080;
+    const height = 1080;
+    const brandColor = '#2563eb'; // Poll Orbit primary brand
+
+    // QRCodeSVG renders modules in a 0..numCells viewBox; read it back so we can
+    // scale the module-accurate QR paths up to fill the 520x520 white area.
+    const viewBox = qrRef.current.getAttribute('viewBox') || '0 0 25 25';
+    const numCells = Number(viewBox.split(' ')[2]) || 25;
+    // 4-module quiet zone on each side of the QR code (scannability requirement)
+    const quietModules = 4;
+    const qrScale = 520 / (numCells + quietModules * 2);
+    const qrOffset = quietModules * qrScale;
+    const qrX = (width - 520) / 2; // 280
+    const qrY = 190; // QR bottom = 710, leaves clean gap above badge
+
+    // --- Dynamic Poll ID badge sizing ---
+    const pollIdText = pollId || '—';
+    const labelText = 'Poll ID';
+    const labelFontSize = 14;
+    const valueFontSize = 16;
+    // Estimate text widths: monospace ~0.65em per char, label ~0.55em per char
+    const labelWidth = labelText.length * labelFontSize * 0.55;
+    const valueWidth = pollIdText.length * valueFontSize * 0.65;
+    const badgePadding = 30;
+    const badgeMinWidth = 240;
+    const badgeWidth = Math.max(badgeMinWidth, Math.max(labelWidth, valueWidth) + badgePadding);
+    const badgeX = width / 2 - badgeWidth / 2;
+    const badgeY = 720; // badge bottom = 794
+    const badgeHeight = 74; // compact pill, not a big static circle
+    const badgeRx = 26;
+
+    const brandedSvg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+        <rect width="100%" height="100%" fill="#ffffff"/>
+        <!-- Brand border -->
+        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" fill="none" stroke="${brandColor}" stroke-width="10" rx="56"/>
+        <!-- Heading -->
+        <text x="${width / 2}" y="160" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="40" font-weight="800" fill="#111827" letter-spacing="-0.02em">Scan to Vote</text>
+        <!-- QR area with generous quiet zone -->
+        <g transform="translate(${qrX}, ${qrY})">
+          <rect x="0" y="0" width="520" height="520" fill="#ffffff"/>
+          <g transform="translate(${qrOffset}, ${qrOffset}) scale(${qrScale})" fill="#000000">${qrInner}</g>
+        </g>
+        <!-- Poll ID badge background (round box that stretches to fit label + value) -->
+        <rect x="${badgeX}" y="${badgeY}" width="${badgeWidth}" height="${badgeHeight}" rx="${badgeRx}" fill="#f8fafc" stroke="#e2e8f0"/>
+        <!-- Poll ID label (centered column, above value) -->
+        <text x="${width / 2}" y="${badgeY + 28}" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="${labelFontSize}" font-weight="700" fill="${brandColor}" letter-spacing="0.1em" style="text-transform: uppercase">Poll ID</text>
+        <!-- Poll ID value (monospace, centered column, below label) -->
+        <text x="${width / 2}" y="${badgeY + 58}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, monospace" font-size="${valueFontSize}" font-weight="800" fill="#111827" letter-spacing="0.03em">${pollIdText}</text>
+        <!-- Brand name -->
+        <text x="${width / 2}" y="845" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="48" font-weight="800" fill="#111827" letter-spacing="-0.02em">Poll Orbit</text>
+        <!-- Tagline -->
+        <text x="${width / 2}" y="900" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#6b7280" letter-spacing="0.16em" style="text-transform: uppercase">Vote Instantly</text>
+      </svg>
+    `;
+
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(brandedSvg);
+    const downloadLink = document.createElement('a');
+    downloadLink.href = url;
+    downloadLink.download = `poll-orbit-${pollId}.svg`;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
   };
 
   const signInToVote = () => {
@@ -502,19 +572,53 @@ export default function PollDetailPage() {
 
                   <div className="space-y-6">
                     {/* QR Code Section */}
-                    <div className="flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200/50 dark:border-slate-700/50">
-                      <div className="bg-white p-4 rounded-xl shadow-sm mb-3">
-                        <QRCodeSVG
-                          value={window.location.href}
-                          size={160}
-                          level="H"
-                          includeMargin={false}
-                          className="w-full h-auto"
-                        />
+                    <div className="flex flex-col items-center justify-center p-8 bg-gradient-to-br from-accent-50 to-primary-50 dark:from-slate-900 dark:to-slate-800 rounded-3xl border border-accent-200 dark:border-slate-700 shadow-lg">
+                      <div className="relative inline-block">
+                        <div className="absolute inset-0 bg-primary-500/10 rounded-2xl blur opacity-0 dark:opacity-100 animate-pulse" />
+                        <div className="bg-white dark:bg-slate-900 border border-primary-200 dark:border-slate-700 rounded-2xl p-8 relative z-10 shadow-xl">
+                          <h4 className="text-center font-display font-bold text-slate-900 dark:text-white text-xl mb-6 tracking-tight">
+                            Scan to Vote
+                          </h4>
+                          <QRCodeSVG
+                            ref={qrRef}
+                            value={window.location.href}
+                            size={240}
+                            level="H"
+                            includeMargin={false}
+                            className="w-full h-auto"
+                          />
+                          <div
+                            data-testid="share-poll-id"
+                            className="mt-6 mx-auto w-full max-w-[240px] flex flex-col items-center justify-center text-center rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3 py-2"
+                          >
+                            <span className="text-xs font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">
+                              Poll ID
+                            </span>
+                            <span className="mt-1 w-full break-all text-center font-mono text-[11px] sm:text-xs font-bold leading-4 text-slate-900 dark:text-slate-100">
+                              {pollId}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <p className="text-caption text-slate-500 dark:text-slate-400 text-center">
-                        Scan this QR code to vote instantly
+                      <p className="mt-6 text-center font-display font-bold text-slate-900 dark:text-white text-2xl tracking-tight">
+                        Poll Orbit
                       </p>
+                      <p className="mt-2 text-center text-slate-500 dark:text-slate-400 text-sm uppercase tracking-widest">
+                        Vote Instantly
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleDownloadQR}
+                        leftIcon={
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                          </svg>
+                        }
+                        className="mt-6 border-primary-300 dark:border-slate-700 text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20"
+                      >
+                        Download QR
+                      </Button>
                     </div>
 
                     {/* Link Section */}
