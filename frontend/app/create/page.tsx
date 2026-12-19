@@ -158,39 +158,39 @@ export default function CreatePollPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <Navbar />
-      <main className="max-w-2xl mx-auto p-8 bg-white shadow-sm rounded-2xl mt-24 mb-12">
+      <main className="max-w-2xl mx-auto p-8 bg-white dark:bg-slate-900 shadow-sm rounded-2xl mt-24 mb-12">
         <h2 className="text-3xl font-bold mb-6 text-primary">Create a New Poll</h2>
         <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Poll Title / Question</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Poll Title / Question</label>
           <input
             type="text"
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none"
+            className="w-full border border-gray-600 dark:border-gray-400 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
             placeholder="e.g., What is your primary mode of transport?"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Short Description</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Short Description</label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none"
+            className="w-full border border-gray-600 dark:border-gray-400 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
             placeholder="Add context to your poll..."
           />
         </div>
 
         <div>
-          <label htmlFor="poll-category" className="block text-sm font-medium text-gray-700 mb-2">Category</label>
+          <label htmlFor="poll-category" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
           <select
             id="poll-category"
             required
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white"
+            className="w-full border border-gray-600 dark:border-gray-400 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
           >
             <option value="">Select a category</option>
             {POLL_CATEGORIES.map(({ value, label }) => (
@@ -201,33 +201,33 @@ export default function CreatePollPage() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Start Date & Time</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Start Date & Time</label>
             <input
               type="datetime-local"
               required
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none"
+              className="w-full border border-gray-600 dark:border-gray-400 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">End Date & Time</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">End Date & Time</label>
             <input
               type="datetime-local"
               required
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none"
+              className="w-full border border-gray-600 dark:border-gray-400 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
             />
           </div>
         </div>
 
         {/* Location Section */}
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900">Poll Location</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Poll Location</h3>
           <div className="grid md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Country</label>
               <select
                 value={selectedCountry}
                 onChange={(e) => {
@@ -242,14 +242,14 @@ export default function CreatePollPage() {
                   districtRequestId.current += 1;
                   if (val) fetchStates(val);
                 }}
-                className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white"
+                className="w-full border border-gray-600 dark:border-gray-400 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
               >
                 <option value="">Select Country</option>
                 {countries.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">State / Union Territory</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">State / Union Territory</label>
               <select
                 value={selectedState}
                 onChange={(e) => {
@@ -265,19 +265,19 @@ export default function CreatePollPage() {
                   }
                 }}
                 disabled={states.length === 0}
-                className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white"
+                className="w-full border border-gray-600 dark:border-gray-400 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
               >
                 <option value="">Select State / Union Territory</option>
                 {states.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">District</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">District</label>
               <select
                 value={selectedDistrict}
                 onChange={(e) => setSelectedDistrict(e.target.value ? Number(e.target.value) : '')}
                 disabled={!selectedState || loadingDistricts || districtsError || districts.length === 0}
-                className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white"
+                className="w-full border border-gray-600 dark:border-gray-400 rounded-lg p-3 focus:ring-2 focus:ring-accent outline-none bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
               >
                 <option value="">
                   {!selectedState
@@ -306,7 +306,7 @@ export default function CreatePollPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Voting Options</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Voting Options</label>
           {options.map((option, index) => (
             <input
               key={index}
@@ -314,7 +314,7 @@ export default function CreatePollPage() {
               required
               value={option}
               onChange={(e) => handleOptionChange(index, e.target.value)}
-              className="w-full border border-gray-300 rounded-lg p-3 mb-3 focus:ring-2 focus:ring-accent outline-none"
+              className="w-full border border-gray-600 dark:border-gray-400 rounded-lg p-3 mb-3 focus:ring-2 focus:ring-accent outline-none bg-white dark:bg-slate-800 text-gray-900 dark:text-white"
               placeholder={`Option ${index + 1}`}
             />
           ))}

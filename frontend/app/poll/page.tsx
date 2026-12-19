@@ -12,7 +12,8 @@ import { AnimatedBackground } from '@/components/ui/AnimatedBackground';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { logger } from '@/lib/logger';
 import { apiFetch } from '@/lib/api';
-import { ArrowLeftIcon, ShareIcon, BookmarkIcon, FlagIcon, ChartBarIcon, ClockIcon, MapPinIcon, UserCircleIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, ShareIcon, BookmarkIcon, FlagIcon, ChartBarIcon, ClockIcon, MapPinIcon, UserCircleIcon, CheckIcon, DocumentDuplicateIcon } from '@heroicons/react/24/outline';
+import { QRCodeSVG } from 'qrcode.react';
 
 interface PollOption {
   id: number;
@@ -57,6 +58,13 @@ export default function PollDetailPage() {
   const [hasVoted, setHasVoted] = useState(false);
   const [voteError, setVoteError] = useState('');
   const [showShare, setShowShare] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const signInToVote = () => {
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -481,37 +489,104 @@ export default function PollDetailPage() {
               </div>
             </Card>
 
-            {/* Live Results Dashboard */}
-            <PollDashboard pollId={poll.pollId || pollId} />
+            {/* Share Modal */}
+            {showShare && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-md animate-fade-in" onClick={() => setShowShare(false)} role="dialog" aria-modal="true" aria-labelledby="share-title">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 w-full max-w-md shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 id="share-title" className="font-display font-bold text-heading-md text-slate-900 dark:text-white">Share Poll</h3>
+                    <button onClick={() => setShowShare(false)} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+                      <svg className="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                  </div>
+
+                  <div className="space-y-6">
+                    {/* QR Code Section */}
+                    <div className="flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200/50 dark:border-slate-700/50">
+                      <div className="bg-white p-4 rounded-xl shadow-sm mb-3">
+                        <QRCodeSVG
+                          value={window.location.href}
+                          size={160}
+                          level="H"
+                          includeMargin={false}
+                          className="w-full h-auto"
+                        />
+                      </div>
+                      <p className="text-caption text-slate-500 dark:text-slate-400 text-center">
+                        Scan this QR code to vote instantly
+                      </p>
+                    </div>
+
+                    {/* Link Section */}
+                    <div className="space-y-2">
+                      <label className="text-caption font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Poll Link</label>
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <input
+                            type="text"
+                            readOnly
+                            value={window.location.href}
+                            className="w-full bg-slate-50 dark:bg-slate-800 rounded-xl pl-4 pr-10 py-3 text-sm text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 focus:outline-none"
+                          />
+                        </div>
+                        <Button
+                          variant="primary"
+                          size="md"
+                          className={cn("min-w-[100px]", copied && "bg-green-600 hover:bg-green-700 shadow-green-500/25")}
+                          onClick={handleCopyLink}
+                          leftIcon={copied ? <CheckIcon className="w-5 h-5" /> : <DocumentDuplicateIcon className="w-5 h-5" />}
+                        >
+                          {copied ? 'Copied' : 'Copy'}
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Social Section */}
+                    <div className="space-y-3">
+                      <label className="text-caption font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Share to</label>
+                      <div className="grid grid-cols-3 gap-3">
+                        {[
+                          {
+                            label: 'WhatsApp',
+                            color: 'hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-900/20',
+                            icon: <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.888 4.44-9.89 9.892-.001 1.879.444 3.742 1.307 5.339l-.865 3.161 3.181-.834z"/></svg>,
+                            action: () => window.open(`https://wa.me/?text=${encodeURIComponent(`${poll.title}\n${window.location.href}`)}`, '_blank')
+                          },
+                          {
+                            label: 'Twitter',
+                            color: 'hover:bg-blue-50 hover:text-blue-400 dark:hover:bg-blue-900/20',
+                            icon: <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" /></svg>,
+                            action: () => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(poll.title)}&url=${encodeURIComponent(window.location.href)}`, '_blank')
+                          },
+                          {
+                            label: 'LinkedIn',
+                            color: 'hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-900/20',
+                            icon: <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>,
+                            action: () => window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank')
+                          },
+                        ].map((item) => (
+                          <button
+                            key={item.label}
+                            onClick={(e) => { e.stopPropagation(); item.action(); }}
+                            className={cn(
+                              "flex flex-col items-center gap-2 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 transition-all duration-200 group",
+                              item.color
+                            )}
+                          >
+                            <span className="text-slate-500 group-hover:scale-110 transition-transform">{item.icon}</span>
+                            <span className="text-[10px] font-bold uppercase tracking-tight">{item.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
           </div>
         </div>
       </main>
-
-      {/* Share Modal */}
-      {showShare && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setShowShare(false)} role="dialog" aria-modal="true" aria-labelledby="share-title">
-          <div className="glass-strong rounded-2xl p-6 w-full max-w-md animate-scale-in" onClick={e => e.stopPropagation()}>
-            <h3 id="share-title" className="font-display font-semibold text-heading-md text-slate-900 dark:text-white mb-4">Share this poll</h3>
-            <div className="grid grid-cols-3 gap-3 mb-6">
-              {[
-                { label: 'Copy Link', icon: <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>, action: () => navigator.clipboard.writeText(window.location.href) },
-                { label: 'Twitter', icon: <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" /></svg>, action: () => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(poll.title)}&url=${encodeURIComponent(window.location.href)}`, '_blank') },
-                { label: 'LinkedIn', icon: <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>, action: () => window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank') },
-              ].map((item) => (
-                <button
-                  key={item.label}
-                  onClick={(e) => { e.stopPropagation(); item.action(); setShowShare(false); }}
-                  className="flex flex-col items-center gap-2 p-4 glass rounded-xl border border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-700 transition-colors"
-                >
-                  <span className="text-slate-600 dark:text-slate-400">{item.icon}</span>
-                  <span className="text-body-sm font-medium text-slate-900 dark:text-white">{item.label}</span>
-                </button>
-              ))}
-            </div>
-            <Button variant="outline" className="w-full" onClick={() => setShowShare(false)}>Close</Button>
-          </div>
-        </div>
-      )}
 
       <Footer />
     </div>
