@@ -104,13 +104,35 @@ export default function PollDetailPage() {
 
     const brandedSvg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+        <defs>
+          <linearGradient id="orbit-border" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2563eb"/>
+            <stop offset="38%" stop-color="#7c3aed"/>
+            <stop offset="68%" stop-color="#ec4899"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+          <linearGradient id="orbit-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2563eb"/>
+            <stop offset="50%" stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#ec4899"/>
+          </linearGradient>
+          <filter id="orbit-shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#1e293b" flood-opacity="0.12"/>
+          </filter>
+        </defs>
         <rect width="100%" height="100%" fill="#ffffff"/>
-        <!-- Brand border -->
-        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" fill="none" stroke="${brandColor}" stroke-width="10" rx="56"/>
+        <!-- Soft decorative glows -->
+        <circle cx="80" cy="80" r="170" fill="#2563eb" opacity="0.035"/>
+        <circle cx="1000" cy="960" r="210" fill="#ec4899" opacity="0.035"/>
+        <!-- Mixed-color brand border -->
+        <rect x="28" y="28" width="${width - 56}" height="${height - 56}" fill="none" stroke="url(#orbit-border)" stroke-width="12" rx="56"/>
+        <rect x="54" y="54" width="${width - 108}" height="${height - 108}" fill="none" stroke="#eef2ff" stroke-width="2" rx="42"/>
         <!-- Heading -->
         <text x="${width / 2}" y="160" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="40" font-weight="800" fill="#111827" letter-spacing="-0.02em">Scan to Vote</text>
+        <rect x="468" y="178" width="144" height="8" rx="4" fill="url(#orbit-accent)"/>
         <!-- QR area with generous quiet zone -->
-        <g transform="translate(${qrX}, ${qrY})">
+        <g transform="translate(${qrX}, ${qrY})" filter="url(#orbit-shadow)">
+          <rect x="-10" y="-10" width="540" height="540" rx="34" fill="#ffffff" stroke="#e9d5ff" stroke-width="3"/>
           <rect x="0" y="0" width="520" height="520" fill="#ffffff"/>
           <g transform="translate(${qrOffset}, ${qrOffset}) scale(${qrScale})" fill="#000000">${qrInner}</g>
         </g>

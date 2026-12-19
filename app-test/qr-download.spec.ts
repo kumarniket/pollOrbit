@@ -126,5 +126,12 @@ test.describe('QR download alignment (long poll ID)', () => {
     expect(svgContent).not.toContain('localhost');
     expect(svgContent).not.toContain('127.0.0.1');
     expect(svgContent).not.toContain('data:');
+
+    // Verify the downloaded card uses a polished mixed-color border
+    expect(svgContent).toContain('id="orbit-border"');
+    expect(svgContent).toContain('stop-color="#2563eb"');
+    expect(svgContent).toContain('stop-color="#7c3aed"');
+    expect(svgContent).toContain('stop-color="#ec4899"');
+    expect(svgContent).toContain('stop-color="#f59e0b"');
   });
 });

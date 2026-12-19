@@ -143,12 +143,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1496,
+                      "duration": 1411,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-19T06:54:17.842Z",
+                      "startTime": "2026-12-19T06:59:13.931Z",
                       "annotations": [],
                       "attachments": [
                         {
@@ -183,19 +183,19 @@
                       "workerIndex": 1,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 2047,
+                      "duration": 1375,
                       "errors": [],
                       "stdout": [
                         {
                           "text": "Downloaded SVG filename: poll-orbit-PO-1NMQjHYHCttT4h90LXFCb0Z8X_XQbW8o.svg\n"
                         },
                         {
-                          "text": "SVG content length: 10681 chars\n"
+                          "text": "SVG content length: 12064 chars\n"
                         }
                       ],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-19T06:54:17.841Z",
+                      "startTime": "2026-12-19T06:59:13.938Z",
                       "annotations": [],
                       "attachments": [
                         {
@@ -221,8 +221,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-19T06:54:17.301Z",
-    "duration": 4207.816,
+    "startTime": "2026-12-19T06:59:13.284Z",
+    "duration": 2339.5249999999996,
     "expected": 2,
     "skipped": 0,
     "unexpected": 0,
